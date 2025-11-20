@@ -49,14 +49,20 @@ serve(async (req) => {
       throw new Error('Nessuna risposta da analizzare');
     }
 
-    // Prepare tabular format with pipe separator to avoid comma conflicts
-    const tableData = [
-      [survey.question1 || "", survey.question2 || "", survey.question3 || ""].join(" | "),
+    // Prepare proper CSV format with quoted values to handle commas
+    const escapeCsvValue = (val: string) => {
+      if (!val) return '""';
+      // Escape double quotes by doubling them and always wrap in quotes
+      return `"${val.replace(/"/g, '""')}"`;
+    };
+
+    const csvData = [
+      [survey.question1 || "", survey.question2 || "", survey.question3 || ""].map(escapeCsvValue).join(","),
       ...responses.map(r => [
         r.response1 || "",
         r.response2 || "",
         r.response3 || ""
-      ].join(" | "))
+      ].map(escapeCsvValue).join(","))
     ].join("\n");
 
     const systemPrompt = `Analizza il database allegato che contiene le risposte di partecipanti a un evento. Il database è in formato CSV con esattamente 3 colonne che rappresentano le risposte a 3 domande diverse. La prima riga contiene le domande stesse, ogni riga successiva rappresenta le risposte di un partecipante anonimo (non ci sono identificativi dei partecipanti, solo le loro risposte alle tre domande).
@@ -83,7 +89,7 @@ Utilizza un tono distaccato e professionale, che sia osservativo senza risultare
         messages: [
           {
             role: 'user',
-            content: `Ecco il database delle risposte in formato tabulare:\n\n${tableData}`
+            content: `Ecco il database delle risposte in formato CSV:\n\n${csvData}`
           }
         ]
       })
