@@ -10,7 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, Lock, Unlock, Database, FileText } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Trash2, Lock, Unlock, Database, FileText, Filter } from "lucide-react";
 import { toast } from "sonner";
 
 const SurveysAdmin = () => {
@@ -18,12 +19,25 @@ const SurveysAdmin = () => {
   const [surveys, setSurveys] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [newSurvey, setNewSurvey] = useState({
     title: "",
     question1: "",
     question2: "",
     question3: ""
   });
+  const [editSurvey, setEditSurvey] = useState({
+    question1: "",
+    question2: "",
+    question3: ""
+  });
+  
+  // Filtri
+  const [filterTitle, setFilterTitle] = useState("");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterDateFrom, setFilterDateFrom] = useState("");
+  const [filterDateTo, setFilterDateTo] = useState("");
 
   useEffect(() => {
     const checkAdminAndLoadSurveys = async () => {
@@ -169,6 +183,71 @@ const SurveysAdmin = () => {
     }
   };
 
+  const openEditDialog = (survey: any) => {
+    if (survey.is_frozen) {
+      toast.error("Non puoi modificare una survey congelata");
+      return;
+    }
+    setSelectedSurvey(survey);
+    setEditSurvey({
+      question1: survey.question1 || "",
+      question2: survey.question2 || "",
+      question3: survey.question3 || ""
+    });
+    setEditDialogOpen(true);
+  };
+
+  const updateSurveyQuestions = async () => {
+    if (!editSurvey.question1.trim() && !editSurvey.question2.trim() && !editSurvey.question3.trim()) {
+      toast.error("Almeno una domanda deve essere compilata");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('surveys')
+        .update({
+          question1: editSurvey.question1 || null,
+          question2: editSurvey.question2 || null,
+          question3: editSurvey.question3 || null,
+        })
+        .eq('id', selectedSurvey.id);
+
+      if (error) throw error;
+
+      toast.success("Domande aggiornate con successo!");
+      setEditDialogOpen(false);
+      await loadSurveys();
+    } catch (error: any) {
+      toast.error("Errore nell'aggiornamento delle domande");
+    }
+  };
+
+  const filteredSurveys = surveys.filter((survey) => {
+    // Filtro per titolo
+    if (filterTitle && !survey.title.toLowerCase().includes(filterTitle.toLowerCase())) {
+      return false;
+    }
+
+    // Filtro per stato
+    if (filterStatus === "active" && survey.is_frozen) return false;
+    if (filterStatus === "frozen" && !survey.is_frozen) return false;
+
+    // Filtro per data
+    const surveyDate = new Date(survey.created_at);
+    if (filterDateFrom) {
+      const fromDate = new Date(filterDateFrom);
+      if (surveyDate < fromDate) return false;
+    }
+    if (filterDateTo) {
+      const toDate = new Date(filterDateTo);
+      toDate.setHours(23, 59, 59, 999); // Fine della giornata
+      if (surveyDate > toDate) return false;
+    }
+
+    return true;
+  });
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -261,10 +340,67 @@ const SurveysAdmin = () => {
             </Dialog>
           </div>
 
+          {/* Barra di filtraggio */}
+          <Card className="border-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Filter className="h-5 w-5" />
+                Filtri
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="filter-title">Titolo</Label>
+                  <Input
+                    id="filter-title"
+                    placeholder="Cerca per titolo..."
+                    value={filterTitle}
+                    onChange={(e) => setFilterTitle(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="filter-status">Stato</Label>
+                  <Select value={filterStatus} onValueChange={setFilterStatus}>
+                    <SelectTrigger id="filter-status">
+                      <SelectValue placeholder="Tutti" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tutti</SelectItem>
+                      <SelectItem value="active">Attive</SelectItem>
+                      <SelectItem value="frozen">Congelate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="filter-date-from">Data da</Label>
+                  <Input
+                    id="filter-date-from"
+                    type="date"
+                    value={filterDateFrom}
+                    onChange={(e) => setFilterDateFrom(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="filter-date-to">Data a</Label>
+                  <Input
+                    id="filter-date-to"
+                    type="date"
+                    value={filterDateTo}
+                    onChange={(e) => setFilterDateTo(e.target.value)}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="border-2 shadow-[var(--shadow-medium)]">
             <CardHeader>
               <CardTitle>Survey Archiviate</CardTitle>
-              <CardDescription>Gestisci tutte le survey create</CardDescription>
+              <CardDescription>Gestisci tutte le survey create ({filteredSurveys.length})</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -277,9 +413,14 @@ const SurveysAdmin = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {surveys.map((survey) => (
+                  {filteredSurveys.map((survey) => (
                     <TableRow key={survey.id}>
-                      <TableCell className="font-medium">{survey.title}</TableCell>
+                      <TableCell 
+                        className={`font-medium ${!survey.is_frozen ? 'cursor-pointer hover:text-primary underline' : ''}`}
+                        onClick={() => !survey.is_frozen && openEditDialog(survey)}
+                      >
+                        {survey.title}
+                      </TableCell>
                       <TableCell>{new Date(survey.created_at).toLocaleDateString('it-IT')}</TableCell>
                       <TableCell>
                         {survey.is_frozen ? (
@@ -334,6 +475,60 @@ const SurveysAdmin = () => {
           </Card>
         </div>
       </div>
+
+      {/* Dialog per modificare le domande */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Modifica Domande - {selectedSurvey?.title}</DialogTitle>
+            <DialogDescription>
+              Modifica le domande della survey attiva
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-q1">Domanda 1</Label>
+              <Textarea
+                id="edit-q1"
+                value={editSurvey.question1}
+                onChange={(e) => setEditSurvey({ ...editSurvey, question1: e.target.value })}
+                placeholder="Inserisci la prima domanda"
+                className="border-2"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-q2">Domanda 2</Label>
+              <Textarea
+                id="edit-q2"
+                value={editSurvey.question2}
+                onChange={(e) => setEditSurvey({ ...editSurvey, question2: e.target.value })}
+                placeholder="Inserisci la seconda domanda"
+                className="border-2"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-q3">Domanda 3</Label>
+              <Textarea
+                id="edit-q3"
+                value={editSurvey.question3}
+                onChange={(e) => setEditSurvey({ ...editSurvey, question3: e.target.value })}
+                placeholder="Inserisci la terza domanda"
+                className="border-2"
+              />
+            </div>
+
+            <Button 
+              variant="hero" 
+              onClick={updateSurveyQuestions}
+              className="w-full"
+            >
+              Conferma modifiche
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
