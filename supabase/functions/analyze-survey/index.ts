@@ -49,17 +49,23 @@ serve(async (req) => {
       throw new Error('Nessuna risposta da analizzare');
     }
 
-    // Prepare CSV-like format for Anthropic
+    // Prepare CSV-like format for Anthropic with proper escaping
+    const escapeCsvValue = (val: string) => {
+      if (!val) return '""';
+      // Escape double quotes by doubling them and wrap in quotes
+      return `"${val.replace(/"/g, '""')}"`;
+    };
+
     const csvData = [
-      [survey.question1 || "", survey.question2 || "", survey.question3 || ""].join(","),
+      [survey.question1 || "", survey.question2 || "", survey.question3 || ""].map(escapeCsvValue).join(","),
       ...responses.map(r => [
         r.response1 || "",
         r.response2 || "",
         r.response3 || ""
-      ].map(val => `"${val}"`).join(","))
+      ].map(escapeCsvValue).join(","))
     ].join("\n");
 
-    const systemPrompt = `Analizza il database allegato che contiene le risposte di partecipanti a un evento. Ogni colonna rappresenta una domanda (il titolo della colonna è la domanda stessa), ogni riga rappresenta un partecipante anonimo.
+    const systemPrompt = `Analizza il database allegato che contiene le risposte di partecipanti a un evento. Il database è in formato CSV con esattamente 3 colonne che rappresentano le risposte a 3 domande diverse. La prima riga contiene le domande stesse, ogni riga successiva rappresenta le risposte di un partecipante anonimo (non ci sono identificativi dei partecipanti, solo le loro risposte alle tre domande).
 Il tuo compito è esaminare l'insieme delle risposte per identificare autonomamente gli aspetti più significativi emersi. Valuta il peso relativo di ciascuna domanda considerando sia la rilevanza numerica delle risposte che la loro gravità o intensità. Individua pattern ricorrenti, temi comuni e divergenze, attribuendo uguale importanza sia alle convergenze che alle differenze di opinione quando rilevanti per numerosità o peso.
 Nell'analisi considera sia i significati espliciti che quelli impliciti: leggi tra le righe per cogliere sfumature, toni emotivi, accostamenti semantici e simbolici. Cerca attivamente collegamenti trasversali tra le risposte a domande diverse, identificando come i temi si intrecciano attraverso l'intero database.
 Quando presenti i risultati, indica la distribuzione delle posizioni emerse attraverso riferimenti proporzionali (es. "la maggioranza", "una parte consistente", "alcuni") e dai peso alle risposte che mostrano particolare intensità o gravità, anche se numericamente minoritarie.
