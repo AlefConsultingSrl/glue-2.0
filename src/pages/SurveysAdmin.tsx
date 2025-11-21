@@ -23,14 +23,10 @@ const SurveysAdmin = () => {
   const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [newSurvey, setNewSurvey] = useState({
     title: "",
-    question1: "",
-    question2: "",
-    question3: ""
+    questions: [""]
   });
   const [editSurvey, setEditSurvey] = useState({
-    question1: "",
-    question2: "",
-    question3: ""
+    questions: [""]
   });
   
   // Filtri
@@ -83,7 +79,8 @@ const SurveysAdmin = () => {
       return;
     }
 
-    if (!newSurvey.question1.trim() && !newSurvey.question2.trim() && !newSurvey.question3.trim()) {
+    const validQuestions = newSurvey.questions.filter(q => q.trim() !== "");
+    if (validQuestions.length === 0) {
       toast.error("Almeno una domanda deve essere compilata");
       return;
     }
@@ -96,9 +93,7 @@ const SurveysAdmin = () => {
         .from('surveys')
         .insert({
           title: newSurvey.title,
-          question1: newSurvey.question1 || null,
-          question2: newSurvey.question2 || null,
-          question3: newSurvey.question3 || null,
+          questions: validQuestions,
           creator_id: user.id
         });
 
@@ -106,7 +101,7 @@ const SurveysAdmin = () => {
 
       toast.success("Survey creata con successo!");
       setDialogOpen(false);
-      setNewSurvey({ title: "", question1: "", question2: "", question3: "" });
+      setNewSurvey({ title: "", questions: [""] });
       await loadSurveys();
     } catch (error: any) {
       toast.error(error.message || "Errore nella creazione della survey");
@@ -162,13 +157,18 @@ const SurveysAdmin = () => {
         return;
       }
 
+      const questions = survey.questions as string[];
+      const escapeCsvValue = (val: string) => {
+        if (!val) return '""';
+        return `"${val.replace(/"/g, '""')}"`;
+      };
+
       const csvContent = [
-        [survey.question1 || "", survey.question2 || "", survey.question3 || ""].join(","),
-        ...responses.map(r => [
-          r.response1 || "",
-          r.response2 || "",
-          r.response3 || ""
-        ].map(val => `"${val}"`).join(","))
+        questions.map(escapeCsvValue).join(","),
+        ...responses.map(r => {
+          const responseArray = r.responses as string[];
+          return responseArray.map(escapeCsvValue).join(",");
+        })
       ].join("\n");
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -190,15 +190,14 @@ const SurveysAdmin = () => {
     }
     setSelectedSurvey(survey);
     setEditSurvey({
-      question1: survey.question1 || "",
-      question2: survey.question2 || "",
-      question3: survey.question3 || ""
+      questions: survey.questions || [""]
     });
     setEditDialogOpen(true);
   };
 
   const updateSurveyQuestions = async () => {
-    if (!editSurvey.question1.trim() && !editSurvey.question2.trim() && !editSurvey.question3.trim()) {
+    const validQuestions = editSurvey.questions.filter(q => q.trim() !== "");
+    if (validQuestions.length === 0) {
       toast.error("Almeno una domanda deve essere compilata");
       return;
     }
@@ -207,9 +206,7 @@ const SurveysAdmin = () => {
       const { error } = await supabase
         .from('surveys')
         .update({
-          question1: editSurvey.question1 || null,
-          question2: editSurvey.question2 || null,
-          question3: editSurvey.question3 || null,
+          questions: validQuestions,
         })
         .eq('id', selectedSurvey.id);
 
@@ -305,37 +302,46 @@ const SurveysAdmin = () => {
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="q1">Domanda 1</Label>
-                    <Textarea
-                      id="q1"
-                      value={newSurvey.question1}
-                      onChange={(e) => setNewSurvey({ ...newSurvey, question1: e.target.value })}
-                      placeholder="Inserisci la prima domanda"
-                      className="border-2"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="q2">Domanda 2</Label>
-                    <Textarea
-                      id="q2"
-                      value={newSurvey.question2}
-                      onChange={(e) => setNewSurvey({ ...newSurvey, question2: e.target.value })}
-                      placeholder="Inserisci la seconda domanda"
-                      className="border-2"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="q3">Domanda 3</Label>
-                    <Textarea
-                      id="q3"
-                      value={newSurvey.question3}
-                      onChange={(e) => setNewSurvey({ ...newSurvey, question3: e.target.value })}
-                      placeholder="Inserisci la terza domanda"
-                      className="border-2"
-                    />
+                  <div className="space-y-4">
+                    <Label>Domande *</Label>
+                    {newSurvey.questions.map((question, index) => (
+                      <div key={index} className="flex gap-2">
+                        <Textarea
+                          value={question}
+                          onChange={(e) => {
+                            const newQuestions = [...newSurvey.questions];
+                            newQuestions[index] = e.target.value;
+                            setNewSurvey({ ...newSurvey, questions: newQuestions });
+                          }}
+                          placeholder={`Inserisci domanda ${index + 1}`}
+                          className="border-2"
+                          rows={3}
+                        />
+                        {newSurvey.questions.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              const newQuestions = newSurvey.questions.filter((_, i) => i !== index);
+                              setNewSurvey({ ...newSurvey, questions: newQuestions });
+                            }}
+                            className="text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setNewSurvey({ ...newSurvey, questions: [...newSurvey.questions, ""] })}
+                      className="w-full gap-2"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Aggiungi domanda
+                    </Button>
                   </div>
 
                   <Button 
@@ -497,37 +503,46 @@ const SurveysAdmin = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit-q1">Domanda 1</Label>
-              <Textarea
-                id="edit-q1"
-                value={editSurvey.question1}
-                onChange={(e) => setEditSurvey({ ...editSurvey, question1: e.target.value })}
-                placeholder="Inserisci la prima domanda"
-                className="border-2"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="edit-q2">Domanda 2</Label>
-              <Textarea
-                id="edit-q2"
-                value={editSurvey.question2}
-                onChange={(e) => setEditSurvey({ ...editSurvey, question2: e.target.value })}
-                placeholder="Inserisci la seconda domanda"
-                className="border-2"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="edit-q3">Domanda 3</Label>
-              <Textarea
-                id="edit-q3"
-                value={editSurvey.question3}
-                onChange={(e) => setEditSurvey({ ...editSurvey, question3: e.target.value })}
-                placeholder="Inserisci la terza domanda"
-                className="border-2"
-              />
+            <div className="space-y-4">
+              <Label>Domande *</Label>
+              {editSurvey.questions.map((question, index) => (
+                <div key={index} className="flex gap-2">
+                  <Textarea
+                    value={question}
+                    onChange={(e) => {
+                      const newQuestions = [...editSurvey.questions];
+                      newQuestions[index] = e.target.value;
+                      setEditSurvey({ ...editSurvey, questions: newQuestions });
+                    }}
+                    placeholder={`Inserisci domanda ${index + 1}`}
+                    className="border-2"
+                    rows={3}
+                  />
+                  {editSurvey.questions.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        const newQuestions = editSurvey.questions.filter((_, i) => i !== index);
+                        setEditSurvey({ ...editSurvey, questions: newQuestions });
+                      }}
+                      className="text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditSurvey({ ...editSurvey, questions: [...editSurvey.questions, ""] })}
+                className="w-full gap-2"
+              >
+                <Plus className="h-4 w-4" />
+                Aggiungi domanda
+              </Button>
             </div>
 
             <Button 

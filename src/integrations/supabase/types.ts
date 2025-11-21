@@ -100,27 +100,21 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          response1: string | null
-          response2: string | null
-          response3: string | null
+          responses: Json
           survey_id: string
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
-          response1?: string | null
-          response2?: string | null
-          response3?: string | null
+          responses?: Json
           survey_id: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          response1?: string | null
-          response2?: string | null
-          response3?: string | null
+          responses?: Json
           survey_id?: string
           user_id?: string
         }
@@ -141,9 +135,7 @@ export type Database = {
           id: string
           is_active: boolean
           is_frozen: boolean
-          question1: string | null
-          question2: string | null
-          question3: string | null
+          questions: Json
           title: string
           updated_at: string
         }
@@ -153,9 +145,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_frozen?: boolean
-          question1?: string | null
-          question2?: string | null
-          question3?: string | null
+          questions?: Json
           title: string
           updated_at?: string
         }
@@ -165,9 +155,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_frozen?: boolean
-          question1?: string | null
-          question2?: string | null
-          question3?: string | null
+          questions?: Json
           title?: string
           updated_at?: string
         }

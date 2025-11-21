@@ -5,7 +5,7 @@ import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -19,11 +19,7 @@ const Surveys = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [responses, setResponses] = useState({
-    response1: "",
-    response2: "",
-    response3: ""
-  });
+  const [responses, setResponses] = useState<string[]>([]);
   const [userResponses, setUserResponses] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -70,12 +66,14 @@ const Surveys = () => {
 
   const openSurveyDialog = (survey: any) => {
     setSelectedSurvey(survey);
-    setResponses({ response1: "", response2: "", response3: "" });
+    const questions = survey.questions as string[];
+    setResponses(new Array(questions.length).fill(""));
     setDialogOpen(true);
   };
 
   const submitResponse = async () => {
-    if (!responses.response1.trim() && !responses.response2.trim() && !responses.response3.trim()) {
+    const validResponses = responses.filter(r => r.trim() !== "");
+    if (validResponses.length === 0) {
       toast.error("Almeno una risposta deve essere compilata");
       return;
     }
@@ -89,9 +87,7 @@ const Surveys = () => {
         .insert({
           survey_id: selectedSurvey.id,
           user_id: user.id,
-          response1: responses.response1 || null,
-          response2: responses.response2 || null,
-          response3: responses.response3 || null
+          responses: responses
         });
 
       if (error) throw error;
@@ -190,7 +186,7 @@ const Surveys = () => {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedSurvey?.title}</DialogTitle>
             <DialogDescription>
@@ -198,47 +194,23 @@ const Surveys = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {selectedSurvey?.question1 && (
-              <div className="space-y-2">
-                <Label htmlFor="r1">{selectedSurvey.question1}</Label>
+            {selectedSurvey?.questions && (selectedSurvey.questions as string[]).map((question: string, index: number) => (
+              <div key={index} className="space-y-2">
+                <Label htmlFor={`r${index}`}>Domanda {index + 1}: {question}</Label>
                 <Textarea
-                  id="r1"
-                  value={responses.response1}
-                  onChange={(e) => setResponses({ ...responses, response1: e.target.value })}
+                  id={`r${index}`}
+                  value={responses[index] || ""}
+                  onChange={(e) => {
+                    const newResponses = [...responses];
+                    newResponses[index] = e.target.value;
+                    setResponses(newResponses);
+                  }}
                   placeholder="Inserisci la tua risposta"
                   className="border-2"
                   rows={4}
                 />
               </div>
-            )}
-
-            {selectedSurvey?.question2 && (
-              <div className="space-y-2">
-                <Label htmlFor="r2">{selectedSurvey.question2}</Label>
-                <Textarea
-                  id="r2"
-                  value={responses.response2}
-                  onChange={(e) => setResponses({ ...responses, response2: e.target.value })}
-                  placeholder="Inserisci la tua risposta"
-                  className="border-2"
-                  rows={4}
-                />
-              </div>
-            )}
-
-            {selectedSurvey?.question3 && (
-              <div className="space-y-2">
-                <Label htmlFor="r3">{selectedSurvey.question3}</Label>
-                <Textarea
-                  id="r3"
-                  value={responses.response3}
-                  onChange={(e) => setResponses({ ...responses, response3: e.target.value })}
-                  placeholder="Inserisci la tua risposta"
-                  className="border-2"
-                  rows={4}
-                />
-              </div>
-            )}
+            ))}
 
             <Button 
               variant="hero" 
