@@ -69,7 +69,6 @@ const ReportArchive = () => {
       if (error) throw error;
       setReports(data || []);
     } catch (error: any) {
-      console.error('Error loading reports:', error);
       toast.error("Errore nel caricamento dei report");
     } finally {
       setLoading(false);
@@ -96,7 +95,6 @@ const ReportArchive = () => {
 
       toast.success("Report scaricato con successo!");
     } catch (error: any) {
-      console.error('Error downloading report:', error);
       toast.error("Errore durante il download del report");
     } finally {
       setDownloadingId(null);
@@ -128,7 +126,6 @@ const ReportArchive = () => {
       setReports(reports.filter(r => r.id !== report.id));
       toast.success("Report eliminato con successo!");
     } catch (error: any) {
-      console.error('Error deleting report:', error);
       toast.error("Errore durante l'eliminazione del report");
     } finally {
       setDeletingId(null);
