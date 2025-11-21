@@ -11,6 +11,7 @@ import Users from "./pages/Users";
 import SurveysAdmin from "./pages/SurveysAdmin";
 import Surveys from "./pages/Surveys";
 import SurveyAnalysis from "./pages/SurveyAnalysis";
+import ReportArchive from "./pages/ReportArchive";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/users" element={<Users />} />
           <Route path="/surveys-admin" element={<SurveysAdmin />} />
           <Route path="/surveys-admin/analysis/:surveyId" element={<SurveyAnalysis />} />
+          <Route path="/report-archive" element={<ReportArchive />} />
           <Route path="/surveys" element={<Surveys />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
