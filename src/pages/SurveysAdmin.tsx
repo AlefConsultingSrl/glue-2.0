@@ -269,13 +269,23 @@ const SurveysAdmin = () => {
               Survey - Administrator
             </h1>
             
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="hero" className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  Crea Nuova Survey
-                </Button>
-              </DialogTrigger>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => navigate('/report-archive')}
+              >
+                <FileText className="h-4 w-4" />
+                Archivio report
+              </Button>
+              
+              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="hero" className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Crea Nuova Survey
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>Inserisci le richieste</DialogTitle>
@@ -337,7 +347,8 @@ const SurveysAdmin = () => {
                   </Button>
                 </div>
               </DialogContent>
-            </Dialog>
+              </Dialog>
+            </div>
           </div>
 
           {/* Barra di filtraggio */}

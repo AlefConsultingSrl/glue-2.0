@@ -67,6 +67,35 @@ export type Database = {
           },
         ]
       }
+      survey_reports: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          survey_id: string
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          id?: string
+          survey_id: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          survey_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_reports_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       survey_responses: {
         Row: {
           created_at: string

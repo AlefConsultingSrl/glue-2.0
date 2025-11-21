@@ -90,11 +90,63 @@ const SurveyAnalysis = () => {
 
       setAnalysis(data.analysis);
       toast.success("Analisi completata con successo!");
+      
+      // Automatically save PDF to archive
+      await savePDFToArchive(data.analysis);
     } catch (error: any) {
       console.error('Error analyzing survey:', error);
       toast.error(error.message || "Errore durante l'analisi");
     } finally {
       setAnalyzing(false);
+    }
+  };
+
+  const savePDFToArchive = async (analysisText: string) => {
+    try {
+      // Generate PDF
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      const maxWidth = pageWidth - (margin * 2);
+      
+      doc.setFontSize(16);
+      doc.text(`Analisi Survey: ${survey?.title}`, margin, 20);
+      
+      doc.setFontSize(10);
+      doc.text(`Data: ${new Date().toLocaleDateString('it-IT')}`, margin, 30);
+      
+      doc.setFontSize(11);
+      const splitText = doc.splitTextToSize(analysisText, maxWidth);
+      doc.text(splitText, margin, 40);
+      
+      // Convert PDF to blob
+      const pdfBlob = doc.output('blob');
+      
+      // Upload to storage
+      const fileName = `${surveyId}_${Date.now()}.pdf`;
+      const { error: uploadError } = await supabase.storage
+        .from('survey-reports')
+        .upload(fileName, pdfBlob, {
+          contentType: 'application/pdf',
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      // Save record to database
+      const { error: dbError } = await supabase
+        .from('survey_reports')
+        .insert({
+          survey_id: surveyId,
+          file_path: fileName
+        });
+
+      if (dbError) throw dbError;
+
+      toast.success("Report salvato nell'archivio!");
+    } catch (error: any) {
+      console.error('Error saving PDF to archive:', error);
+      // Non mostrare errore all'utente, è un'operazione in background
     }
   };
 
