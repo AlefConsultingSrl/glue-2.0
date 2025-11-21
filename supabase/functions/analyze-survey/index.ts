@@ -38,14 +38,16 @@ serve(async (req) => {
     if (surveyError) throw surveyError;
 
     // Get all responses
-    const { data: responses, error: responsesError } = await supabase
+    const { data: surveyResponses, error: responsesError } = await supabase
       .from('survey_responses')
       .select('*')
       .eq('survey_id', surveyId);
 
     if (responsesError) throw responsesError;
 
-    if (!responses || responses.length === 0) {
+    const questions = survey.questions as string[];
+
+    if (!surveyResponses || surveyResponses.length === 0) {
       throw new Error('Nessuna risposta da analizzare');
     }
 
@@ -57,12 +59,11 @@ serve(async (req) => {
     };
 
     const csvData = [
-      [survey.question1 || "", survey.question2 || "", survey.question3 || ""].map(escapeCsvValue).join(","),
-      ...responses.map(r => [
-        r.response1 || "",
-        r.response2 || "",
-        r.response3 || ""
-      ].map(escapeCsvValue).join(","))
+      questions.map(escapeCsvValue).join(","),
+      ...surveyResponses.map(r => {
+        const responseArray = r.responses as string[];
+        return responseArray.map(escapeCsvValue).join(",");
+      })
     ].join("\n");
 
     const systemPrompt = `Analizza il database allegato che contiene le risposte di partecipanti a un evento. Il database è in formato CSV con esattamente 3 colonne che rappresentano le risposte a 3 domande diverse. La prima riga contiene le domande stesse, ogni riga successiva rappresenta le risposte di un partecipante anonimo (non ci sono identificativi dei partecipanti, solo le loro risposte alle tre domande).
