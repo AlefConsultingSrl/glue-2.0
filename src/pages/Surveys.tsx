@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ClipboardList, Send } from "lucide-react";
 import { toast } from "sonner";
+import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
 
 const Surveys = () => {
   const navigate = useNavigate();
@@ -72,9 +73,20 @@ const Surveys = () => {
   };
 
   const submitResponse = async () => {
-    const validResponses = responses.filter(r => r.trim() !== "");
-    if (validResponses.length === 0) {
-      toast.error("Almeno una risposta deve essere compilata");
+    // Validazione con zod
+    try {
+      surveyResponsesSchema.parse(responses);
+    } catch (error: any) {
+      const errorMessage = error.errors?.[0]?.message || "Errore nella validazione delle risposte";
+      toast.error(errorMessage);
+      return;
+    }
+
+    // Validazione numero risposte vs domande
+    const questionCount = (selectedSurvey.questions as string[]).length;
+    const countValidation = validateResponseCount(responses, questionCount);
+    if (!countValidation.valid) {
+      toast.error(countValidation.error!);
       return;
     }
 

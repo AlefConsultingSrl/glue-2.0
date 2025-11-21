@@ -69,7 +69,6 @@ const SurveyAnalysis = () => {
 
       setLoading(false);
     } catch (error: any) {
-      console.error('Error loading data:', error);
       toast.error("Errore nel caricamento dei dati");
       setLoading(false);
     }
@@ -94,7 +93,6 @@ const SurveyAnalysis = () => {
       // Automatically save PDF to archive
       await savePDFToArchive(data.analysis);
     } catch (error: any) {
-      console.error('Error analyzing survey:', error);
       toast.error(error.message || "Errore durante l'analisi");
     } finally {
       setAnalyzing(false);
@@ -145,7 +143,6 @@ const SurveyAnalysis = () => {
 
       toast.success("Report salvato nell'archivio!");
     } catch (error: any) {
-      console.error('Error saving PDF to archive:', error);
       // Non mostrare errore all'utente, è un'operazione in background
     }
   };
@@ -178,7 +175,6 @@ const SurveyAnalysis = () => {
       doc.save(`analisi_${survey?.title.replace(/\s+/g, '_')}_${Date.now()}.pdf`);
       toast.success("Report esportato con successo!");
     } catch (error) {
-      console.error('Error exporting PDF:', error);
       toast.error("Errore durante l'esportazione");
     }
   };

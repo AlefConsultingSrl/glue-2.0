@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Lock, Unlock, Database, FileText, Filter } from "lucide-react";
 import { toast } from "sonner";
+import { surveyQuestionsSchema } from "@/lib/surveyValidation";
 
 const SurveysAdmin = () => {
   const navigate = useNavigate();
@@ -80,8 +81,13 @@ const SurveysAdmin = () => {
     }
 
     const validQuestions = newSurvey.questions.filter(q => q.trim() !== "");
-    if (validQuestions.length === 0) {
-      toast.error("Almeno una domanda deve essere compilata");
+    
+    // Validazione con zod
+    try {
+      surveyQuestionsSchema.parse(validQuestions);
+    } catch (error: any) {
+      const errorMessage = error.errors?.[0]?.message || "Errore nella validazione delle domande";
+      toast.error(errorMessage);
       return;
     }
 
@@ -197,8 +203,13 @@ const SurveysAdmin = () => {
 
   const updateSurveyQuestions = async () => {
     const validQuestions = editSurvey.questions.filter(q => q.trim() !== "");
-    if (validQuestions.length === 0) {
-      toast.error("Almeno una domanda deve essere compilata");
+    
+    // Validazione con zod
+    try {
+      surveyQuestionsSchema.parse(validQuestions);
+    } catch (error: any) {
+      const errorMessage = error.errors?.[0]?.message || "Errore nella validazione delle domande";
+      toast.error(errorMessage);
       return;
     }
 
