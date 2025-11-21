@@ -23,31 +23,17 @@ const Auth = () => {
 
     try {
       if (isLogin) {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email: formData.email,
           password: formData.password,
         });
 
         if (error) throw error;
-        
-        // Check if this is the special admin user and assign admin role
-        if (formData.email === "mc@aleflab.com") {
-          const { error: roleError } = await supabase
-            .from('user_roles')
-            .upsert({ 
-              user_id: data.user.id, 
-              role: 'admin' 
-            }, { 
-              onConflict: 'user_id,role' 
-            });
-          
-          if (roleError) console.error('Error assigning admin role:', roleError);
-        }
 
         toast.success("Accesso effettuato con successo!");
         navigate("/dashboard");
       } else {
-        const { data, error } = await supabase.auth.signUp({
+        const { error } = await supabase.auth.signUp({
           email: formData.email,
           password: formData.password,
           options: {
@@ -59,20 +45,6 @@ const Auth = () => {
         });
 
         if (error) throw error;
-        
-        // Check if this is the special admin user and assign admin role
-        if (formData.email === "mc@aleflab.com" && data.user) {
-          const { error: roleError } = await supabase
-            .from('user_roles')
-            .upsert({ 
-              user_id: data.user.id, 
-              role: 'admin' 
-            }, { 
-              onConflict: 'user_id,role' 
-            });
-          
-          if (roleError) console.error('Error assigning admin role:', roleError);
-        }
 
         toast.success("Registrazione completata! Accedi per continuare.");
         setIsLogin(true);
