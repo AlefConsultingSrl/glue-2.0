@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "./ui/button";
 import { LogOut, User, Users, FileText, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
+import logoGlue from "@/assets/logo-glue.png";
 
 const Navigation = () => {
   const navigate = useNavigate();
@@ -50,8 +51,8 @@ const Navigation = () => {
     <nav className="border-b-2 border-border bg-card shadow-[var(--shadow-soft)]">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <Link to="/dashboard" className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            GLUE
+          <Link to="/dashboard" className="flex items-center gap-2">
+            <img src={logoGlue} alt="GLUE Logo" className="h-10 w-auto" />
           </Link>
           
           <div className="flex items-center gap-2">
