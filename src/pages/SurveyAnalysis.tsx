@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, FileText, Download } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, FileText, Download, Languages } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
@@ -15,6 +16,9 @@ const SurveyAnalysis = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [survey, setSurvey] = useState<any>(null);
   const [analysis, setAnalysis] = useState<string>("");
+  const [selectedLanguage, setSelectedLanguage] = useState<string>("English");
+  const [translating, setTranslating] = useState(false);
+  const [translation, setTranslation] = useState<string>("");
 
   useEffect(() => {
     checkAdminAndLoadData();
@@ -147,6 +151,35 @@ const SurveyAnalysis = () => {
     }
   };
 
+  const translateAnalysis = async () => {
+    if (!analysis) {
+      toast.error("Nessuna analisi da tradurre");
+      return;
+    }
+
+    setTranslating(true);
+    setTranslation("");
+    
+    try {
+      const { data, error } = await supabase.functions.invoke('translate-analysis', {
+        body: { text: analysis, language: selectedLanguage }
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      setTranslation(data.translatedText);
+      toast.success("Traduzione completata con successo!");
+    } catch (error: any) {
+      toast.error(error.message || "Errore durante la traduzione");
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   const exportToPDF = () => {
     if (!analysis) {
       toast.error("Nessuna analisi da esportare");
@@ -235,36 +268,101 @@ const SurveyAnalysis = () => {
             </div>
           </div>
 
-          <Card className="border-2 shadow-[var(--shadow-medium)]">
-            <CardHeader>
-              <CardTitle>Report di Analisi</CardTitle>
-              <CardDescription>
-                {analysis 
-                  ? "L'analisi è stata completata. Puoi esportare il report in PDF." 
-                  : "Premi 'Avvia analisi' per generare il report automatico delle risposte."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {analyzing ? (
-                <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                  <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                  <p className="text-muted-foreground">
-                    Sto analizzando le risposte con intelligenza artificiale...
-                  </p>
-                </div>
-              ) : analysis ? (
-                <div className="prose prose-sm max-w-none">
-                  <div className="whitespace-pre-wrap text-foreground leading-relaxed">
-                    {analysis}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card className="border-2 shadow-[var(--shadow-medium)]">
+              <CardHeader>
+                <CardTitle>Report di Analisi</CardTitle>
+                <CardDescription>
+                  {analysis 
+                    ? "L'analisi è stata completata. Puoi esportare il report in PDF." 
+                    : "Premi 'Avvia analisi' per generare il report automatico delle risposte."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {analyzing ? (
+                  <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                    <p className="text-muted-foreground">
+                      Sto analizzando le risposte con intelligenza artificiale...
+                    </p>
+                  </div>
+                ) : analysis ? (
+                  <div className="prose prose-sm max-w-none">
+                    <div className="whitespace-pre-wrap text-foreground leading-relaxed">
+                      {analysis}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    Nessuna analisi disponibile. Avvia l'analisi per generare il report.
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 shadow-[var(--shadow-medium)]">
+              <CardHeader>
+                <CardTitle>Traduzione</CardTitle>
+                <CardDescription>
+                  Traduci l'analisi in altre lingue
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex gap-2">
+                    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Seleziona lingua" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="English">English</SelectItem>
+                        <SelectItem value="French">French</SelectItem>
+                        <SelectItem value="Spanish">Spanish</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      onClick={translateAnalysis}
+                      disabled={!analysis || translating}
+                      className="gap-2"
+                    >
+                      {translating ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Traduzione...
+                        </>
+                      ) : (
+                        <>
+                          <Languages className="h-4 w-4" />
+                          Traduci
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  <div className="min-h-[400px] border rounded-md p-4 bg-muted/10">
+                    {translating ? (
+                      <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                        <p className="text-muted-foreground">
+                          Traduzione in corso...
+                        </p>
+                      </div>
+                    ) : translation ? (
+                      <div className="prose prose-sm max-w-none">
+                        <div className="whitespace-pre-wrap text-foreground leading-relaxed">
+                          {translation}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-12 text-muted-foreground">
+                        Seleziona una lingua e premi "Traduci" per ottenere la traduzione dell'analisi.
+                      </div>
+                    )}
                   </div>
                 </div>
-              ) : (
-                <div className="text-center py-12 text-muted-foreground">
-                  Nessuna analisi disponibile. Avvia l'analisi per generare il report.
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
