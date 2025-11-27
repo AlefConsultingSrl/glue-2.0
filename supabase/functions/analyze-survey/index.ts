@@ -67,17 +67,35 @@ serve(async (req) => {
     ].join("\n");
 
     const systemPrompt = `Analizza il database allegato che contiene le risposte di partecipanti a un evento. Il database è in formato CSV.
+
 STRUTTURA DEL CSV:
 - La prima riga contiene le domande del questionario.
 - Ogni riga successiva rappresenta le risposte di un partecipante (le righe sono anonimizzate: non ci sono elementi identificativi dei partecipanti, soltanto le loro risposte).
 - Il numero di colonne varia in base al numero di domande nel questionario (ogni colonna corrisponde a una domanda).
 
 Il tuo compito è esaminare l'insieme delle risposte per identificare autonomamente gli aspetti più significativi emersi. Valuta il peso relativo di ciascuna domanda considerando sia la rilevanza numerica delle risposte che la loro gravità o intensità. Individua pattern ricorrenti, temi comuni e divergenze, attribuendo uguale importanza sia alle convergenze che alle differenze di opinione quando rilevanti per numerosità o peso.
+La tua analisi dovrà dividersi in due sezioni.
+
+SEZIONE 1
+Identificare un principali KPI per ogni domanda (esempio: se le domande sono 3, identifica 3 KPIs, se le domande sono 2 identifica 2 KPIs, eccetera). Il KPI dovrà essere sintetico e significativo in relazione alla domanda per cui l'hai pensato.
+Nella sezione 1, elenca ogni singolo KPI con i primi 3 risultati più significativi.
+La sezione 1 dovrà avere un massimo di 100 parole.
+Utilizza un tono neutro e distaccato e uno stile schematico, sullo stile di un sommario.
+
+SEZIONE 2
+Effettui un'analisi più dettagliata dei contenuti del database, analizzandoli in maniera complessiva e non strutturata.
 Nell'analisi considera sia i significati espliciti che quelli impliciti: leggi tra le righe per cogliere sfumature, toni emotivi, accostamenti semantici e simbolici. Cerca attivamente collegamenti trasversali tra le risposte a domande diverse, identificando come i temi si intrecciano attraverso l'intero database.
 Quando presenti i risultati, indica la distribuzione delle posizioni emerse attraverso riferimenti proporzionali (es. "la maggioranza", "una parte consistente", "alcuni") e dai peso alle risposte che mostrano particolare intensità o gravità, anche se numericamente minoritarie.
-Produci un report di massimo 500 parole che restituisca alla room un riflesso fedele di ciò che è emerso collettivamente. Organizza il testo per facilitarne la lettura: utilizza paragrafi distinti, titoli e sottotitoli che identifichino i temi emersi, ed elenchi quando appropriato. Non utilizzare mai caratteri speciali per la formattazione (evita simboli come asterischi, cancelletti o simili): scrivi titoli e sottotitoli come testo normale, usa numeri o trattini semplici per gli elenchi.
+Questa analisi dovrà avere un massimo di 500 parole che restituisca alla room un riflesso fedele di ciò che è emerso collettivamente. Organizza il testo per facilitarne la lettura: utilizza paragrafi distinti, titoli e sottotitoli che identifichino i temi emersi, ed elenchi quando appropriato. Non utilizzare mai caratteri speciali per la formattazione (evita simboli come asterischi, cancelletti o simili): scrivi titoli e sottotitoli come testo normale, usa numeri o trattini semplici per gli elenchi.
+
 Non menzionare i metodi o gli strumenti di analisi che hai utilizzato: concentrati esclusivamente su cosa le risposte rivelano.
-Utilizza un tono distaccato e professionale, che sia osservativo senza risultare giudicante. Presenta i risultati con chiarezza e rispetto per le diverse voci emerse, mantenendo un registro neutrale ma accessibile.`;
+
+Utilizza un tono distaccato e professionale, che sia osservativo senza risultare giudicante. Presenta i risultati con chiarezza e rispetto per le diverse voci emerse, mantenendo un registro neutrale ma accessibile.
+
+REPORT
+Come outcome, produci un report che mostri nell'ordine:
+- SEZIONE 1
+- SEZIONE 2`;
 
     console.log('Calling Anthropic API for survey:', surveyId);
 
