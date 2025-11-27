@@ -110,16 +110,18 @@ const SurveyAnalysis = () => {
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 20;
       const maxWidth = pageWidth - (margin * 2);
+      let currentY = 20;
       
       doc.setFontSize(16);
-      doc.text(`Analisi Survey: ${survey?.title}`, margin, 20);
+      doc.text(`Analisi Survey: ${survey?.title}`, margin, currentY);
+      currentY += 10;
       
       doc.setFontSize(10);
-      doc.text(`Data: ${new Date().toLocaleDateString('it-IT')}`, margin, 30);
+      doc.text(`Data: ${new Date().toLocaleDateString('it-IT')}`, margin, currentY);
+      currentY += 15;
       
       doc.setFontSize(11);
-      const splitText = doc.splitTextToSize(analysisText, maxWidth);
-      doc.text(splitText, margin, 40);
+      addTextWithPagination(doc, analysisText, currentY, margin, maxWidth);
       
       // Convert PDF to blob
       const pdfBlob = doc.output('blob');
@@ -180,6 +182,25 @@ const SurveyAnalysis = () => {
     }
   };
 
+  const addTextWithPagination = (doc: jsPDF, text: string, startY: number, margin: number, maxWidth: number, lineHeight: number = 7) => {
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const maxY = pageHeight - margin;
+    let currentY = startY;
+    
+    const lines = doc.splitTextToSize(text, maxWidth);
+    
+    for (let i = 0; i < lines.length; i++) {
+      if (currentY + lineHeight > maxY) {
+        doc.addPage();
+        currentY = margin;
+      }
+      doc.text(lines[i], margin, currentY);
+      currentY += lineHeight;
+    }
+    
+    return currentY;
+  };
+
   const exportToPDF = () => {
     if (!analysis) {
       toast.error("Nessuna analisi da esportare");
@@ -189,24 +210,53 @@ const SurveyAnalysis = () => {
     try {
       const doc = new jsPDF();
       const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
       const margin = 20;
       const maxWidth = pageWidth - (margin * 2);
+      let currentY = 20;
       
       // Title
       doc.setFontSize(16);
-      doc.text(`Analisi Survey: ${survey?.title}`, margin, 20);
+      doc.text(`Analisi Survey: ${survey?.title}`, margin, currentY);
+      currentY += 10;
       
       // Date
       doc.setFontSize(10);
-      doc.text(`Data: ${new Date().toLocaleDateString('it-IT')}`, margin, 30);
+      doc.text(`Data: ${new Date().toLocaleDateString('it-IT')}`, margin, currentY);
+      currentY += 15;
       
-      // Analysis text
+      // Analysis section
+      doc.setFontSize(14);
+      doc.setFont(undefined, 'bold');
+      doc.text('Report di Analisi', margin, currentY);
+      currentY += 10;
+      
       doc.setFontSize(11);
-      const splitText = doc.splitTextToSize(analysis, maxWidth);
-      doc.text(splitText, margin, 40);
+      doc.setFont(undefined, 'normal');
+      currentY = addTextWithPagination(doc, analysis, currentY, margin, maxWidth);
+      
+      // Add translation if available
+      if (translation) {
+        currentY += 15;
+        
+        // Check if we need a new page for the translation section
+        if (currentY + 20 > pageHeight - margin) {
+          doc.addPage();
+          currentY = margin;
+        }
+        
+        doc.setFontSize(14);
+        doc.setFont(undefined, 'bold');
+        doc.text(`Traduzione (${selectedLanguage})`, margin, currentY);
+        currentY += 10;
+        
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'normal');
+        addTextWithPagination(doc, translation, currentY, margin, maxWidth);
+      }
       
       doc.save(`analisi_${survey?.title.replace(/\s+/g, '_')}_${Date.now()}.pdf`);
-      toast.success("Report esportato con successo!");
+      toast.success("Report scaricato con successo!");
     } catch (error) {
       toast.error("Errore durante l'esportazione");
     }
