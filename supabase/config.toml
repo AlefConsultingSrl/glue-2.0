@@ -9,3 +9,6 @@ max_rows = 1000
 
 [functions.analyze-survey]
 verify_jwt = true
+
+[functions.translate-analysis]
+verify_jwt = true
