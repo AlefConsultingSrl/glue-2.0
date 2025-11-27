@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import logoGlue from "@/assets/logo-glue.png";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -60,10 +61,8 @@ const Auth = () => {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
       <Card className="w-full max-w-md shadow-[var(--shadow-medium)] border-2">
         <CardHeader className="space-y-1">
-          <div className="text-center mb-4">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              GLUE
-            </h1>
+          <div className="text-center mb-6">
+            <img src={logoGlue} alt="GLUE Logo" className="h-24 w-auto mx-auto mb-4" />
           </div>
           <CardTitle className="text-2xl text-center">
             {isLogin ? "Accedi" : "Registrati"}
