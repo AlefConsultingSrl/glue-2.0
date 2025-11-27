@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import logoGlue from "@/assets/logo-glue.png";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ const Index = () => {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <img src={logoGlue} alt="GLUE Logo" className="h-16 w-auto mx-auto animate-pulse" />
         </div>
       </div>
     );
@@ -33,6 +34,7 @@ const Index = () => {
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
       <div className="text-center space-y-8 max-w-2xl animate-in fade-in duration-700">
         <div className="space-y-4">
+          <img src={logoGlue} alt="GLUE Logo" className="h-32 md:h-40 w-auto mx-auto mb-4" />
           <h1 className="text-7xl md:text-8xl font-bold bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent">
             GLUE
           </h1>
