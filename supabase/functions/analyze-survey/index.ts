@@ -99,30 +99,57 @@ Come outcome, produci un report che mostri nell'ordine:
 
     console.log('Calling Anthropic API for survey:', surveyId);
 
-    const anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': anthropicApiKey,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
-        max_tokens: 4096,
-        system: systemPrompt,
-        messages: [
-          {
-            role: 'user',
-            content: `Ecco il database delle risposte in formato CSV:\n\n${csvData}`
-          }
-        ]
-      })
-    });
+    // Retry logic for overloaded API (529 errors)
+    let anthropicResponse: Response | null = null;
+    let retryCount = 0;
+    const maxRetries = 3;
+    
+    while (retryCount <= maxRetries) {
+      anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': anthropicApiKey,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-5',
+          max_tokens: 4096,
+          system: systemPrompt,
+          messages: [
+            {
+              role: 'user',
+              content: `Ecco il database delle risposte in formato CSV:\n\n${csvData}`
+            }
+          ]
+        })
+      });
 
-    if (!anthropicResponse.ok) {
+      if (anthropicResponse.ok) {
+        break;
+      }
+
       const errorText = await anthropicResponse.text();
       console.error('Anthropic API error:', anthropicResponse.status, errorText);
-      throw new Error(`Anthropic API error: ${anthropicResponse.status}`);
+      
+      // If it's a 529 (overloaded) error, retry with exponential backoff
+      if (anthropicResponse.status === 529 && retryCount < maxRetries) {
+        const waitTime = Math.pow(2, retryCount) * 1000; // 1s, 2s, 4s
+        console.log(`API overloaded, retrying in ${waitTime}ms (attempt ${retryCount + 1}/${maxRetries})`);
+        await new Promise(resolve => setTimeout(resolve, waitTime));
+        retryCount++;
+      } else {
+        // For other errors or max retries reached, throw error
+        throw new Error(
+          anthropicResponse.status === 529 
+            ? 'Il servizio di analisi è temporaneamente sovraccarico. Riprova tra qualche minuto.'
+            : `Errore API Anthropic: ${anthropicResponse.status}`
+        );
+      }
+    }
+
+    if (!anthropicResponse || !anthropicResponse.ok) {
+      throw new Error('Errore nella chiamata API Anthropic dopo tutti i tentativi');
     }
 
     const anthropicData = await anthropicResponse.json();
