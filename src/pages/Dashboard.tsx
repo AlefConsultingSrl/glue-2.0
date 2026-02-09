@@ -30,7 +30,15 @@ const Dashboard = () => {
         .eq('role', 'admin')
         .single();
       
-      setIsAdmin(!!roles);
+      const userIsAdmin = !!roles;
+      setIsAdmin(userIsAdmin);
+      
+      // Non-admin users go directly to surveys
+      if (!userIsAdmin) {
+        navigate("/surveys");
+        return;
+      }
+      
       setLoading(false);
     };
 

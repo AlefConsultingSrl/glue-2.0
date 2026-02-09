@@ -26,6 +26,19 @@ const Profile = () => {
         return;
       }
 
+      // Check if admin
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', session.user.id)
+        .eq('role', 'admin')
+        .single();
+
+      if (!roles) {
+        navigate("/surveys");
+        return;
+      }
+
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
