@@ -34,7 +34,7 @@ const Users = () => {
 
       if (!roles) {
         toast.error("Accesso negato: solo gli amministratori possono accedere");
-        navigate("/dashboard");
+        navigate("/surveys");
         return;
       }
 
