@@ -8,31 +8,30 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import logoGlue from "@/assets/logo-glue.png";
-
 const USER_DEFAULT_PASSWORD = "glue_user_default_2024!";
-
 const Auth = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  
+
   // Admin login state
-  const [adminForm, setAdminForm] = useState({ email: "", password: "" });
-  
+  const [adminForm, setAdminForm] = useState({
+    email: "",
+    password: ""
+  });
+
   // User login state
   const [userEmail, setUserEmail] = useState("");
-
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const {
+        error
+      } = await supabase.auth.signInWithPassword({
         email: adminForm.email,
-        password: adminForm.password,
+        password: adminForm.password
       });
-
       if (error) throw error;
-
       toast.success("Accesso effettuato con successo!");
       navigate("/dashboard");
     } catch (error: any) {
@@ -41,40 +40,40 @@ const Auth = () => {
       setLoading(false);
     }
   };
-
   const handleUserLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
       // Try to sign in first
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const {
+        error: signInError
+      } = await supabase.auth.signInWithPassword({
         email: userEmail,
-        password: USER_DEFAULT_PASSWORD,
+        password: USER_DEFAULT_PASSWORD
       });
-
       if (signInError) {
         // If user doesn't exist, sign up automatically
         if (signInError.message.includes("Invalid login credentials")) {
-          const { error: signUpError } = await supabase.auth.signUp({
+          const {
+            error: signUpError
+          } = await supabase.auth.signUp({
             email: userEmail,
-            password: USER_DEFAULT_PASSWORD,
+            password: USER_DEFAULT_PASSWORD
           });
-
           if (signUpError) throw signUpError;
 
           // Auto-confirm is enabled, so sign in immediately
-          const { error: retryError } = await supabase.auth.signInWithPassword({
+          const {
+            error: retryError
+          } = await supabase.auth.signInWithPassword({
             email: userEmail,
-            password: USER_DEFAULT_PASSWORD,
+            password: USER_DEFAULT_PASSWORD
           });
-
           if (retryError) throw retryError;
         } else {
           throw signInError;
         }
       }
-
       toast.success("Accesso effettuato!");
       navigate("/surveys");
     } catch (error: any) {
@@ -83,13 +82,11 @@ const Auth = () => {
       setLoading(false);
     }
   };
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
+  return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
       <Card className="w-full max-w-md shadow-[var(--shadow-medium)] border-2">
         <CardHeader className="space-y-1">
           <div className="text-center mb-6">
-            <img src={logoGlue} alt="GLUE Logo" className="h-24 w-auto mx-auto mb-4" />
+            <img alt="GLUE Logo" className="h-24 w-auto mx-auto mb-4" src="/lovable-uploads/bb023357-2daa-4629-a4d9-defb3800882d.png" />
           </div>
           <CardTitle className="text-2xl text-center">Accedi</CardTitle>
           <CardDescription className="text-center">
@@ -110,23 +107,10 @@ const Auth = () => {
               <form onSubmit={handleUserLogin} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="userEmail">Email</Label>
-                  <Input
-                    id="userEmail"
-                    type="email"
-                    placeholder="nome@esempio.com"
-                    value={userEmail}
-                    onChange={(e) => setUserEmail(e.target.value)}
-                    required
-                    className="border-2"
-                  />
+                  <Input id="userEmail" type="email" placeholder="nome@esempio.com" value={userEmail} onChange={e => setUserEmail(e.target.value)} required className="border-2" />
                 </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  variant="hero"
-                  disabled={loading}
-                >
+                <Button type="submit" className="w-full" variant="hero" disabled={loading}>
                   {loading ? "Caricamento..." : "Accedi"}
                 </Button>
               </form>
@@ -139,37 +123,21 @@ const Auth = () => {
               <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="adminEmail">Email</Label>
-                  <Input
-                    id="adminEmail"
-                    type="email"
-                    placeholder="admin@esempio.com"
-                    value={adminForm.email}
-                    onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })}
-                    required
-                    className="border-2"
-                  />
+                  <Input id="adminEmail" type="email" placeholder="admin@esempio.com" value={adminForm.email} onChange={e => setAdminForm({
+                  ...adminForm,
+                  email: e.target.value
+                })} required className="border-2" />
                 </div>
                 
                 <div className="space-y-2">
                   <Label htmlFor="adminPassword">Password</Label>
-                  <Input
-                    id="adminPassword"
-                    type="password"
-                    placeholder="••••••••"
-                    value={adminForm.password}
-                    onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })}
-                    required
-                    minLength={6}
-                    className="border-2"
-                  />
+                  <Input id="adminPassword" type="password" placeholder="••••••••" value={adminForm.password} onChange={e => setAdminForm({
+                  ...adminForm,
+                  password: e.target.value
+                })} required minLength={6} className="border-2" />
                 </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  variant="hero"
-                  disabled={loading}
-                >
+                <Button type="submit" className="w-full" variant="hero" disabled={loading}>
                   {loading ? "Caricamento..." : "Accedi"}
                 </Button>
               </form>
@@ -177,8 +145,6 @@ const Auth = () => {
           </Tabs>
         </CardContent>
       </Card>
-    </div>
-  );
+    </div>;
 };
-
 export default Auth;
