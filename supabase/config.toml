@@ -12,3 +12,6 @@ verify_jwt = true
 
 [functions.translate-analysis]
 verify_jwt = true
+
+[functions.delete-user]
+verify_jwt = false
