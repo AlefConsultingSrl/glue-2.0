@@ -6,70 +6,47 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Loader2, Download, FileText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
-import { it } from "date-fns/locale";
+import { it, enUS } from "date-fns/locale";
 
 interface Report {
   id: string;
   survey_id: string;
   file_path: string;
   created_at: string;
-  surveys: {
-    title: string;
-  };
+  surveys: { title: string };
 }
 
 const ReportArchive = () => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [reports, setReports] = useState<Report[]>([]);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    checkAdminAndLoadReports();
-  }, [navigate]);
+  useEffect(() => { checkAdminAndLoadReports(); }, [navigate]);
 
   const checkAdminAndLoadReports = async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session) {
-      navigate("/auth");
-      return;
-    }
-
-    const { data: roles } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', session.user.id)
-      .eq('role', 'admin')
-      .single();
-
+    if (!session) { navigate("/auth"); return; }
+    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).eq('role', 'admin').single();
     if (!roles) {
-      toast.error("Accesso negato: solo gli amministratori possono accedere");
+      toast.error(t("toast.accessDenied"));
       navigate("/surveys");
       return;
     }
-
     await loadReports();
   };
 
   const loadReports = async () => {
     try {
-      const { data, error } = await supabase
-        .from('survey_reports')
-        .select(`
-          *,
-          surveys (
-            title
-          )
-        `)
-        .order('created_at', { ascending: false });
-
+      const { data, error } = await supabase.from('survey_reports').select(`*, surveys (title)`).order('created_at', { ascending: false });
       if (error) throw error;
       setReports(data || []);
     } catch (error: any) {
-      toast.error("Errore nel caricamento dei report");
+      toast.error(t("toast.reportLoadError"));
     } finally {
       setLoading(false);
     }
@@ -78,12 +55,8 @@ const ReportArchive = () => {
   const downloadReport = async (report: Report) => {
     setDownloadingId(report.id);
     try {
-      const { data, error } = await supabase.storage
-        .from('survey-reports')
-        .download(report.file_path);
-
+      const { data, error } = await supabase.storage.from('survey-reports').download(report.file_path);
       if (error) throw error;
-
       const url = URL.createObjectURL(data);
       const a = document.createElement('a');
       a.href = url;
@@ -92,45 +65,32 @@ const ReportArchive = () => {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      toast.success("Report scaricato con successo!");
+      toast.success(t("toast.reportDownloaded"));
     } catch (error: any) {
-      toast.error("Errore durante il download del report");
+      toast.error(t("toast.reportDownloadError"));
     } finally {
       setDownloadingId(null);
     }
   };
 
   const deleteReport = async (report: Report) => {
-    if (!confirm(`Sei sicuro di voler eliminare il report "${report.surveys.title}"?`)) {
-      return;
-    }
-
+    if (!confirm(t("reports.confirmDelete", { title: report.surveys.title }))) return;
     setDeletingId(report.id);
     try {
-      // Delete from storage
-      const { error: storageError } = await supabase.storage
-        .from('survey-reports')
-        .remove([report.file_path]);
-
+      const { error: storageError } = await supabase.storage.from('survey-reports').remove([report.file_path]);
       if (storageError) throw storageError;
-
-      // Delete from database
-      const { error: dbError } = await supabase
-        .from('survey_reports')
-        .delete()
-        .eq('id', report.id);
-
+      const { error: dbError } = await supabase.from('survey_reports').delete().eq('id', report.id);
       if (dbError) throw dbError;
-
       setReports(reports.filter(r => r.id !== report.id));
-      toast.success("Report eliminato con successo!");
+      toast.success(t("toast.reportDeleted"));
     } catch (error: any) {
-      toast.error("Errore durante l'eliminazione del report");
+      toast.error(t("toast.reportDeleteError"));
     } finally {
       setDeletingId(null);
     }
   };
+
+  const dateFnsLocale = i18n.language?.startsWith("en") ? enUS : it;
 
   if (loading) {
     return (
@@ -145,25 +105,20 @@ const ReportArchive = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
       <Navigation />
-      
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           <div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Archivio Report
+              {t("reports.title")}
             </h1>
-            <p className="text-muted-foreground mt-2">
-              Tutti i report di analisi generati dalle survey
-            </p>
+            <p className="text-muted-foreground mt-2">{t("reports.subtitle")}</p>
           </div>
 
           {reports.length === 0 ? (
             <Card className="border-2">
               <CardContent className="py-12 text-center">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">
-                  Nessun report disponibile. I report vengono generati automaticamente quando completi un'analisi.
-                </p>
+                <p className="text-muted-foreground">{t("reports.empty")}</p>
               </CardContent>
             </Card>
           ) : (
@@ -178,41 +133,19 @@ const ReportArchive = () => {
                           {report.surveys.title}
                         </CardTitle>
                         <CardDescription>
-                          Creato il {format(new Date(report.created_at), 'dd MMMM yyyy, HH:mm', { locale: it })}
+                          {t("reports.createdOn", { date: format(new Date(report.created_at), 'dd MMMM yyyy, HH:mm', { locale: dateFnsLocale }) })}
                         </CardDescription>
                       </div>
                       <div className="flex gap-2">
-                        <Button
-                          onClick={() => downloadReport(report)}
-                          disabled={downloadingId === report.id || deletingId === report.id}
-                          variant="outline"
-                          size="sm"
-                          className="gap-2"
-                        >
+                        <Button onClick={() => downloadReport(report)} disabled={downloadingId === report.id || deletingId === report.id} variant="outline" size="sm" className="gap-2">
                           {downloadingId === report.id ? (
-                            <>
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                              Download...
-                            </>
+                            <><Loader2 className="h-4 w-4 animate-spin" />{t("reports.downloading")}</>
                           ) : (
-                            <>
-                              <Download className="h-4 w-4" />
-                              Scarica
-                            </>
+                            <><Download className="h-4 w-4" />{t("reports.download")}</>
                           )}
                         </Button>
-                        <Button
-                          onClick={() => deleteReport(report)}
-                          disabled={downloadingId === report.id || deletingId === report.id}
-                          variant="ghost"
-                          size="sm"
-                          className="gap-2 text-destructive hover:text-destructive"
-                        >
-                          {deletingId === report.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
-                          )}
+                        <Button onClick={() => deleteReport(report)} disabled={downloadingId === report.id || deletingId === report.id} variant="ghost" size="sm" className="gap-2 text-destructive hover:text-destructive">
+                          {deletingId === report.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                         </Button>
                       </div>
                     </div>

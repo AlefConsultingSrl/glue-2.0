@@ -7,77 +7,40 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const Profile = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [profile, setProfile] = useState({
-    full_name: "",
-    email: ""
-  });
+  const [profile, setProfile] = useState({ full_name: "", email: "" });
 
   useEffect(() => {
     const loadProfile = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
-        navigate("/auth");
-        return;
-      }
-
-      // Check if admin
+      if (!session) { navigate("/auth"); return; }
       const { data: roles } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', session.user.id)
-        .eq('role', 'admin')
-        .single();
-
-      if (!roles) {
-        navigate("/surveys");
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single();
-
-      if (data) {
-        setProfile({
-          full_name: data.full_name || "",
-          email: data.email || ""
-        });
-      }
+        .from('user_roles').select('role').eq('user_id', session.user.id).eq('role', 'admin').single();
+      if (!roles) { navigate("/surveys"); return; }
+      const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+      if (data) setProfile({ full_name: data.full_name || "", email: data.email || "" });
       setLoading(false);
     };
-
     loadProfile();
   }, [navigate]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Utente non autenticato");
-
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          full_name: profile.full_name,
-          email: profile.email
-        })
-        .eq('id', user.id);
-
+      if (!user) throw new Error(t("toast.notAuthenticated"));
+      const { error } = await supabase.from('profiles').update({ full_name: profile.full_name, email: profile.email }).eq('id', user.id);
       if (error) throw error;
-
-      toast.success("Profilo aggiornato con successo!");
+      toast.success(t("toast.profileUpdated"));
     } catch (error: any) {
-      toast.error(error.message || "Errore durante l'aggiornamento");
+      toast.error(error.message || t("toast.profileUpdateError"));
     } finally {
       setSaving(false);
     }
@@ -96,49 +59,29 @@ const Profile = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
       <Navigation />
-      
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto space-y-6">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            Profilo Utente
+            {t("profile.title")}
           </h1>
 
           <Card className="border-2 shadow-[var(--shadow-medium)]">
             <CardHeader>
-              <CardTitle>Informazioni Personali</CardTitle>
-              <CardDescription>Aggiorna i tuoi dati anagrafici e di contatto</CardDescription>
+              <CardTitle>{t("profile.personalInfo")}</CardTitle>
+              <CardDescription>{t("profile.personalInfoDesc")}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSave} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="full_name">Nome Completo</Label>
-                  <Input
-                    id="full_name"
-                    type="text"
-                    value={profile.full_name}
-                    onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
-                    className="border-2"
-                  />
+                  <Label htmlFor="full_name">{t("profile.fullName")}</Label>
+                  <Input id="full_name" type="text" value={profile.full_name} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} className="border-2" />
                 </div>
-
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={profile.email}
-                    onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                    className="border-2"
-                  />
+                  <Label htmlFor="email">{t("profile.email")}</Label>
+                  <Input id="email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} className="border-2" />
                 </div>
-
-                <Button 
-                  type="submit" 
-                  variant="hero"
-                  disabled={saving}
-                  className="w-full"
-                >
-                  {saving ? "Salvataggio..." : "Salva Modifiche"}
+                <Button type="submit" variant="hero" disabled={saving} className="w-full">
+                  {saving ? t("common.saving") : t("profile.saveChanges")}
                 </Button>
               </form>
             </CardContent>

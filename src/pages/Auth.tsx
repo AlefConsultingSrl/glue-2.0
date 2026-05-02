@@ -7,65 +7,53 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import logoGlue from "@/assets/logo-glue.png";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+
 const USER_DEFAULT_PASSWORD = "glue_user_default_2024!";
+
 const Auth = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
 
-  // Admin login state
-  const [adminForm, setAdminForm] = useState({
-    email: "",
-    password: ""
-  });
-
-  // User login state
+  const [adminForm, setAdminForm] = useState({ email: "", password: "" });
   const [userEmail, setUserEmail] = useState("");
+
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const {
-        error
-      } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: adminForm.email,
         password: adminForm.password
       });
       if (error) throw error;
-      toast.success("Accesso effettuato con successo!");
+      toast.success(t("toast.loginSuccess"));
       navigate("/dashboard");
     } catch (error: any) {
-      toast.error(error.message || "Si è verificato un errore");
+      toast.error(error.message || t("toast.genericError"));
     } finally {
       setLoading(false);
     }
   };
+
   const handleUserLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Try to sign in first
-      const {
-        error: signInError
-      } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email: userEmail,
         password: USER_DEFAULT_PASSWORD
       });
       if (signInError) {
-        // If user doesn't exist, sign up automatically
         if (signInError.message.includes("Invalid login credentials")) {
-          const {
-            error: signUpError
-          } = await supabase.auth.signUp({
+          const { error: signUpError } = await supabase.auth.signUp({
             email: userEmail,
             password: USER_DEFAULT_PASSWORD
           });
           if (signUpError) throw signUpError;
-
-          // Auto-confirm is enabled, so sign in immediately
-          const {
-            error: retryError
-          } = await supabase.auth.signInWithPassword({
+          const { error: retryError } = await supabase.auth.signInWithPassword({
             email: userEmail,
             password: USER_DEFAULT_PASSWORD
           });
@@ -74,77 +62,69 @@ const Auth = () => {
           throw signInError;
         }
       }
-      toast.success("Accesso effettuato!");
+      toast.success(t("toast.loginUserSuccess"));
       navigate("/surveys");
     } catch (error: any) {
-      toast.error(error.message || "Si è verificato un errore");
+      toast.error(error.message || t("toast.genericError"));
     } finally {
       setLoading(false);
     }
   };
-  return <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
+
+  return (
+    <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher />
+      </div>
       <Card className="w-full max-w-md shadow-[var(--shadow-medium)] border-2">
         <CardHeader className="space-y-1">
           <div className="text-center mb-6">
             <img alt="GLUE Logo" className="h-24 w-auto mx-auto mb-4" src="/lovable-uploads/bb023357-2daa-4629-a4d9-defb3800882d.png" />
           </div>
-          <CardTitle className="text-2xl text-center">Accedi</CardTitle>
-          <CardDescription className="text-center">
-            Scegli come accedere alla piattaforma
-          </CardDescription>
+          <CardTitle className="text-2xl text-center">{t("auth.title")}</CardTitle>
+          <CardDescription className="text-center">{t("auth.subtitle")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="user" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="user">Compila Survey</TabsTrigger>
-              <TabsTrigger value="admin">Amministratore</TabsTrigger>
+              <TabsTrigger value="user">{t("auth.tabUser")}</TabsTrigger>
+              <TabsTrigger value="admin">{t("auth.tabAdmin")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="user" className="space-y-4 mt-4">
-              <p className="text-sm text-muted-foreground text-center">
-                Inserisci la tua email per accedere e compilare le survey attive
-              </p>
+              <p className="text-sm text-muted-foreground text-center">{t("auth.userHint")}</p>
               <form onSubmit={handleUserLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="userEmail">Email</Label>
-                  <Input id="userEmail" type="email" placeholder="nome@esempio.com" value={userEmail} onChange={e => setUserEmail(e.target.value)} required className="border-2" />
+                  <Label htmlFor="userEmail">{t("auth.email")}</Label>
+                  <Input id="userEmail" type="email" placeholder={t("auth.emailPlaceholder")} value={userEmail} onChange={e => setUserEmail(e.target.value)} required className="border-2" />
                 </div>
-
                 <Button type="submit" className="w-full" variant="hero" disabled={loading}>
-                  {loading ? "Caricamento..." : "Accedi"}
+                  {loading ? t("auth.loading") : t("auth.login")}
                 </Button>
               </form>
             </TabsContent>
 
             <TabsContent value="admin" className="space-y-4 mt-4">
-              <p className="text-sm text-muted-foreground text-center">
-                Accesso riservato agli amministratori
-              </p>
+              <p className="text-sm text-muted-foreground text-center">{t("auth.adminHint")}</p>
               <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="adminEmail">Email</Label>
-                  <Input id="adminEmail" type="email" placeholder="admin@esempio.com" value={adminForm.email} onChange={e => setAdminForm({
-                  ...adminForm,
-                  email: e.target.value
-                })} required className="border-2" />
+                  <Label htmlFor="adminEmail">{t("auth.email")}</Label>
+                  <Input id="adminEmail" type="email" placeholder={t("auth.adminEmailPlaceholder")} value={adminForm.email} onChange={e => setAdminForm({ ...adminForm, email: e.target.value })} required className="border-2" />
                 </div>
-                
                 <div className="space-y-2">
-                  <Label htmlFor="adminPassword">Password</Label>
-                  <Input id="adminPassword" type="password" placeholder="••••••••" value={adminForm.password} onChange={e => setAdminForm({
-                  ...adminForm,
-                  password: e.target.value
-                })} required minLength={6} className="border-2" />
+                  <Label htmlFor="adminPassword">{t("auth.password")}</Label>
+                  <Input id="adminPassword" type="password" placeholder="••••••••" value={adminForm.password} onChange={e => setAdminForm({ ...adminForm, password: e.target.value })} required minLength={6} className="border-2" />
                 </div>
-
                 <Button type="submit" className="w-full" variant="hero" disabled={loading}>
-                  {loading ? "Caricamento..." : "Accedi"}
+                  {loading ? t("auth.loading") : t("auth.login")}
                 </Button>
               </form>
             </TabsContent>
           </Tabs>
         </CardContent>
       </Card>
-    </div>;
+    </div>
+  );
 };
+
 export default Auth;
