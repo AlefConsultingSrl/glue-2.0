@@ -32,6 +32,8 @@ const SurveysAdmin = () => {
   const [filterDateFrom, setFilterDateFrom] = useState("");
   const [filterDateTo, setFilterDateTo] = useState("");
 
+  const [restrictCreatorId, setRestrictCreatorId] = useState<string | null>(null);
+
   useEffect(() => {
     const checkAdminAndLoadSurveys = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -42,13 +44,18 @@ const SurveysAdmin = () => {
         navigate("/surveys");
         return;
       }
-      await loadSurveys();
+      const isSuper = roles.some((r: any) => r.role === 'super_admin');
+      const restrict = isSuper ? null : session.user.id;
+      setRestrictCreatorId(restrict);
+      await loadSurveys(restrict);
     };
     checkAdminAndLoadSurveys();
   }, [navigate, t]);
 
-  const loadSurveys = async () => {
-    const { data } = await supabase.from('surveys').select('*').order('created_at', { ascending: false });
+  const loadSurveys = async (restrictToCreatorId: string | null = restrictCreatorId) => {
+    let query = supabase.from('surveys').select('*').order('created_at', { ascending: false });
+    if (restrictToCreatorId) query = query.eq('creator_id', restrictToCreatorId);
+    const { data } = await query;
     if (data) setSurveys(data);
     setLoading(false);
   };
