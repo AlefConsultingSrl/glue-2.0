@@ -23,11 +23,6 @@ const Navigation = () => {
     <nav className="border-b-2 border-border bg-card shadow-[var(--shadow-soft)]">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <Link to={isAdmin ? "/dashboard" : "/surveys"} className="flex items-center gap-2">
-            <img alt="GLUE Logo" className="h-10 w-auto" src="/lovable-uploads/5be2e1de-839f-494c-a1c9-86f8dd6d0404.png" />
-          </Link>
-
-          <div className="flex items-center gap-2">
           <Link to={isAnyAdmin ? "/dashboard" : "/surveys"} className="flex items-center gap-2">
             <img alt="GLUE Logo" className="h-10 w-auto" src="/lovable-uploads/5be2e1de-839f-494c-a1c9-86f8dd6d0404.png" />
           </Link>
