@@ -74,7 +74,12 @@
     "name": "Name",
     "email": "Email",
     "registrationDate": "Registration Date",
-    "role": "Role",
+    "role": {
+      "label": "Role",
+      "user": "User",
+      "subAdmin": "Sub-admin",
+      "superAdmin": "Super-admin"
+    },
     "admin": "Admin",
     "user": "User",
     "deleteSelected": "Delete ({{count}})",
@@ -185,6 +190,7 @@
     "notAuthenticated": "User not authenticated",
     "adminRoleRemoved": "Admin role removed",
     "adminRoleAssigned": "Admin role assigned",
+    "roleUpdated": "Role updated",
     "roleUpdateError": "Error updating role",
     "usersDeleted": "{{count}} user(s) deleted",
     "usersDeletedPartial": "Deleted {{ok}} users, {{fail}} errors",
