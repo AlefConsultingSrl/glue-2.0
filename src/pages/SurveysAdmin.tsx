@@ -42,13 +42,16 @@ const SurveysAdmin = () => {
         navigate("/surveys");
         return;
       }
-      await loadSurveys();
+      const isSuper = roles.some((r: any) => r.role === 'super_admin');
+      await loadSurveys(isSuper ? null : session.user.id);
     };
     checkAdminAndLoadSurveys();
   }, [navigate, t]);
 
-  const loadSurveys = async () => {
-    const { data } = await supabase.from('surveys').select('*').order('created_at', { ascending: false });
+  const loadSurveys = async (restrictToCreatorId: string | null) => {
+    let query = supabase.from('surveys').select('*').order('created_at', { ascending: false });
+    if (restrictToCreatorId) query = query.eq('creator_id', restrictToCreatorId);
+    const { data } = await query;
     if (data) setSurveys(data);
     setLoading(false);
   };
