@@ -194,9 +194,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_any_admin: { Args: { _uid: string }; Returns: boolean }
+      is_sub_admin: { Args: { _uid: string }; Returns: boolean }
+      is_super_admin: { Args: { _uid: string }; Returns: boolean }
+      owns_survey: {
+        Args: { _survey_id: string; _uid: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "super_admin" | "user" | "sub_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -324,7 +331,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["super_admin", "user", "sub_admin"],
     },
   },
 } as const

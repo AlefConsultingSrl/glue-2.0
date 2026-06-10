@@ -27,8 +27,8 @@ const SurveyAnalysis = () => {
   const checkAdminAndLoadData = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { navigate("/auth"); return; }
-    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).eq('role', 'admin').single();
-    if (!roles) {
+    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
+    if (!roles || roles.length === 0) {
       toast.error(t("toast.accessDenied"));
       navigate("/surveys");
       return;

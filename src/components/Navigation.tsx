@@ -11,7 +11,7 @@ const Navigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { isAdmin, loading } = useUserRole();
+  const { isSuperAdmin, isAnyAdmin, loading } = useUserRole();
   const handleLogout = async () => {
     await supabase.auth.signOut();
     toast.success(t("toast.logoutSuccess"));
@@ -23,34 +23,36 @@ const Navigation = () => {
     <nav className="border-b-2 border-border bg-card shadow-[var(--shadow-soft)]">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <Link to={isAdmin ? "/dashboard" : "/surveys"} className="flex items-center gap-2">
+          <Link to={isAnyAdmin ? "/dashboard" : "/surveys"} className="flex items-center gap-2">
             <img alt="GLUE Logo" className="h-10 w-auto" src="/lovable-uploads/5be2e1de-839f-494c-a1c9-86f8dd6d0404.png" />
           </Link>
 
           <div className="flex items-center gap-2">
-            {isAdmin && (
-              <>
-                <Link to="/profile">
-                  <Button variant={isActive("/profile") ? "default" : "ghost"} size="sm" className="gap-2">
-                    <User className="h-4 w-4" />
-                    {t("nav.profile")}
-                  </Button>
-                </Link>
+            {isAnyAdmin && (
+              <Link to="/profile">
+                <Button variant={isActive("/profile") ? "default" : "ghost"} size="sm" className="gap-2">
+                  <User className="h-4 w-4" />
+                  {t("nav.profile")}
+                </Button>
+              </Link>
+            )}
 
-                <Link to="/users">
-                  <Button variant={isActive("/users") ? "default" : "ghost"} size="sm" className="gap-2">
-                    <Users className="h-4 w-4" />
-                    {t("nav.users")}
-                  </Button>
-                </Link>
+            {isSuperAdmin && (
+              <Link to="/users">
+                <Button variant={isActive("/users") ? "default" : "ghost"} size="sm" className="gap-2">
+                  <Users className="h-4 w-4" />
+                  {t("nav.users")}
+                </Button>
+              </Link>
+            )}
 
-                <Link to="/surveys-admin">
-                  <Button variant={isActive("/surveys-admin") ? "default" : "ghost"} size="sm" className="gap-2">
-                    <FileText className="h-4 w-4" />
-                    {t("nav.surveysAdmin")}
-                  </Button>
-                </Link>
-              </>
+            {isAnyAdmin && (
+              <Link to="/surveys-admin">
+                <Button variant={isActive("/surveys-admin") ? "default" : "ghost"} size="sm" className="gap-2">
+                  <FileText className="h-4 w-4" />
+                  {t("nav.surveysAdmin")}
+                </Button>
+              </Link>
             )}
 
             <Link to="/surveys">

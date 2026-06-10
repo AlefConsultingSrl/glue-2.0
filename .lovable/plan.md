@@ -1,113 +1,42 @@
-# Piano: Internazionalizzazione GLUE (IT / EN)
 
-Obiettivo: aggiungere supporto multilingua **Italiano / English** a livello esclusivamente UI/UX, senza alcuna modifica a database, edge functions o logica backend. L'implementazione sarà completa in un'unica passata.
+# Sotto-admin & Super-admin
 
-## Approccio tecnico
+Aggiungo un terzo livello di ruolo: **sub_admin**. Tutto in un'unica passata, senza step intermedi.
 
-Useremo **`react-i18next`** (standard de-facto, leggero, zero impatto backend):
-- `i18next` + `react-i18next` + `i18next-browser-languagedetector`
-- File JSON di traduzione separati per lingua
-- Lingua persistita in `localStorage` (chiave `glue-language`)
-- Lingua di default: **Italiano** (fallback)
-- Rilevamento automatico iniziale dalla lingua del browser
+## Modello ruoli (3 stati mutuamente esclusivi nella UI)
+- **user** — compila survey (come ora)
+- **sub_admin** — può fare tutto quello che fa un user, più: creare/modificare/eliminare le **proprie** survey e vedere risposte/analisi/report **solo delle proprie** survey
+- **super_admin** — equivalente all'admin attuale: vede e gestisce tutto, gestisce gli utenti e i ruoli
 
-Nessuna modifica a:
-- Database / tabelle / RLS
-- Edge functions (`analyze-survey`, `translate-analysis`, `delete-user`)
-- Contenuti dinamici (titoli survey, domande, risposte, report AI — restano nella lingua in cui sono stati creati)
+Gli admin attuali vengono migrati a **super_admin**.
 
-## Struttura file
+## Database (migration unica)
 
-```text
-src/
-  i18n/
-    config.ts              → setup i18next
-    locales/
-      it.json              → tutte le stringhe IT
-      en.json              → tutte le stringhe EN
-  components/
-    LanguageSwitcher.tsx   → pulsante switch IT 🇮🇹 / EN 🇬🇧
-```
+1. Rinomino il valore enum `admin` → `super_admin` e aggiungo `sub_admin` ad `app_role`.
+2. Aggiungo helper SQL:
+   - `is_admin(uid)` = super_admin OR sub_admin
+   - `owns_survey(uid, survey_id)` = creator_id match
+3. Riscrivo le **RLS** di:
+   - `surveys`: SELECT → super_admin tutto, sub_admin solo le proprie, utenti solo `is_active`. INSERT → super_admin o sub_admin (con `creator_id = auth.uid()`). UPDATE/DELETE → super_admin tutto, sub_admin solo le proprie.
+   - `survey_responses`: super_admin tutto, sub_admin solo risposte a survey di cui è owner.
+   - `survey_analyses` e `survey_reports`: stessa logica (super_admin tutto, sub_admin solo per le proprie survey).
+4. Edge function `delete-user` continua a richiedere super_admin (sub_admin non può cancellare utenti).
 
-`src/main.tsx` importerà `./i18n/config` per inizializzare i18n all'avvio.
+## Frontend
 
-## Switch lingua (UI/UX)
+- **`useUserRole`**: ritorna `{ role, isSuperAdmin, isSubAdmin, isAnyAdmin, loading }`.
+- **`Navigation`**: link "Utenti" solo per super_admin; "Survey Admin", "Report" e "Dashboard" per super_admin e sub_admin.
+- **`Users.tsx`**: nuova colonna **Ruolo** con un controllo a 3 stati (segmented buttons): `User` / `Sub-admin` / `Super-admin`. Un click cambia il ruolo (chiama backend: rimuove vecchio ruolo, inserisce nuovo). Selezione multipla per eliminare resta invariata, ma esclude qualunque admin (sub o super).
+- **`Surveys.tsx`** (compilazione): invariato.
+- **`SurveysAdmin.tsx`**: la query filtra automaticamente via RLS (sub_admin vede solo le sue). All'INSERT viene passato `creator_id = auth.uid()`. Bottoni edit/delete sempre visibili: le RLS bloccano lato DB.
+- **`SurveyAnalysis.tsx` / `ReportArchive.tsx` / `Dashboard.tsx`**: nessuna modifica logica — RLS limita già i dati visibili al sub_admin.
+- Stringhe i18n: aggiunte `users.role.user`, `users.role.subAdmin`, `users.role.superAdmin`, badge e tooltip — sia IT che EN.
 
-Componente `LanguageSwitcher` integrato nella `Navigation` (in alto a destra, prima del bottone "Esci"):
-- Toggle compatto a due stati: `IT | EN` con bandierine
-- Stile coerente col design system (rounded, palette Amber/Azure)
-- Click → cambia lingua immediatamente, salva in localStorage, aggiorna tutta la UI senza reload
-- Visibile sia per Admin che per User
-- Anche nella pagina `/auth` (Login) viene mostrato in alto a destra, così l'utente può scegliere la lingua prima di accedere
+## Migrazione dati
+Gli utenti che oggi hanno `role = 'admin'` diventano `role = 'super_admin'` (gestito dal rename dell'enum value).
 
-## Stringhe da tradurre (copertura 100%)
+## Cosa NON cambia
+- Flusso compilazione survey, validazioni, generazione report AI, traduzioni, storage bucket, edge functions logica AI.
+- Sub_admin **non** può gestire utenti né vedere/modificare survey altrui.
 
-Tutte le stringhe italiane hardcoded in:
-
-**Pagine** (10 file):
-- `Auth.tsx` — login admin/user, tabs, placeholder, messaggi toast
-- `Index.tsx` — landing
-- `Dashboard.tsx` — pannello admin
-- `Profile.tsx` — gestione profilo
-- `Users.tsx` — lista utenti, dialog eliminazione, selezione multipla
-- `SurveysAdmin.tsx` — CRUD survey, builder domande
-- `Surveys.tsx` — compilazione survey
-- `SurveyAnalysis.tsx` — analisi AI, traduzione, export PDF
-- `ReportArchive.tsx` — archivio report
-- `NotFound.tsx` — 404
-
-**Componenti**:
-- `Navigation.tsx` — voci menu (Profilo, Utenti, Survey Admin, Compila Survey, Esci)
-
-**Validazione** (`src/lib/surveyValidation.ts`):
-- Messaggi di errore Zod tradotti dinamicamente
-
-**Toast / messaggi runtime**:
-- Tutti i `toast.success(...)` / `toast.error(...)` usano `t('...')`
-
-## Organizzazione chiavi traduzioni
-
-Namespace per area, struttura piatta e leggibile:
-
-```json
-{
-  "common": { "save": "Salva", "cancel": "Annulla", "delete": "Elimina", "loading": "Caricamento...", ... },
-  "nav": { "profile": "Profilo", "users": "Utenti", "surveysAdmin": "Survey Admin", "fillSurvey": "Compila Survey", "logout": "Esci" },
-  "auth": { "title": "Accedi", "tabUser": "Compila Survey", "tabAdmin": "Amministratore", ... },
-  "dashboard": { ... },
-  "users": { ... },
-  "surveysAdmin": { ... },
-  "surveys": { ... },
-  "analysis": { ... },
-  "reports": { ... },
-  "validation": { "maxQuestions": "Massimo 20 domande per survey", ... },
-  "toast": { "loginSuccess": "Accesso effettuato con successo!", ... }
-}
-```
-
-Ogni chiave esiste sia in `it.json` sia in `en.json` con traduzione professionale e contestualizzata.
-
-## Cosa NON viene tradotto (per design)
-
-- Contenuti utente generati: titoli survey, testi domande, risposte → restano nella lingua originale di creazione
-- Output AI dei report → restano nella lingua di generazione (l'utente può comunque usare il pulsante "Traduci" già esistente)
-- Email di sistema (lato auth Supabase)
-- Il marchio "GLUE" e claim ufficiali
-
-## Esecuzione (atomica, single-shot)
-
-Una volta approvato il piano, in una sola passata:
-
-1. Installazione dipendenze: `i18next`, `react-i18next`, `i18next-browser-languagedetector`
-2. Creazione `src/i18n/config.ts` + `locales/it.json` + `locales/en.json` (file completi)
-3. Creazione `src/components/LanguageSwitcher.tsx`
-4. Inclusione i18n in `src/main.tsx`
-5. Inserimento `<LanguageSwitcher />` in `Navigation.tsx` e in `Auth.tsx`
-6. Refactor di tutti i 10 file pages + Navigation + surveyValidation per sostituire stringhe hardcoded con `t('chiave')`
-7. Salvataggio memoria: regola "piattaforma bilingue IT/EN, default IT, switch in nav"
-
-Nessun cambiamento DB, nessuna migrazione, nessuna edge function toccata.
-
-## Conferma richiesta
-
-Confermi questo piano? Una volta approvato procedo all'implementazione completa in un'unica risposta.
+Confermi? Procedo con migration + tutte le modifiche frontend in una sola passata.
