@@ -19,8 +19,8 @@ const Dashboard = () => {
       if (!session) { navigate("/auth"); return; }
       setUser(session.user);
       const { data: roles } = await supabase
-        .from('user_roles').select('role').eq('user_id', session.user.id).eq('role', 'admin').single();
-      const userIsAdmin = !!roles;
+        .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
+      const userIsAdmin = !!(roles && roles.length > 0);
       setIsAdmin(userIsAdmin);
       if (!userIsAdmin) { navigate("/surveys"); return; }
       setLoading(false);

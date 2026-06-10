@@ -21,8 +21,8 @@ const Profile = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { navigate("/auth"); return; }
       const { data: roles } = await supabase
-        .from('user_roles').select('role').eq('user_id', session.user.id).eq('role', 'admin').single();
-      if (!roles) { navigate("/surveys"); return; }
+        .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
+      if (!roles || roles.length === 0) { navigate("/surveys"); return; }
       const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
       if (data) setProfile({ full_name: data.full_name || "", email: data.email || "" });
       setLoading(false);
