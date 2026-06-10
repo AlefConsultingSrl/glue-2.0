@@ -1,42 +1,37 @@
+## Diagnosi
+Sulla tabella `public.user_roles` esiste una sola policy `SELECT` che richiede `has_role(auth.uid(), 'super_admin')`. Di conseguenza:
 
-# Sotto-admin & Super-admin
+- Un **super_admin** legge correttamente i propri ruoli (la policy passa).
+- Un **sotto-admin** (o un user normale) non può leggere nemmeno la propria riga: la query torna `[]`.
 
-Aggiungo un terzo livello di ruolo: **sub_admin**. Tutto in un'unica passata, senza step intermedi.
+Effetti a cascata sul sotto-admin:
+- `useUserRole` non trova "sub_admin" → imposta `role = "user"` → `isAnyAdmin = false` → la `Navigation` nasconde il pulsante "Survey Admin".
+- Su `/surveys-admin` il check `select role ... in ('super_admin','sub_admin')` ritorna vuoto → toast "accesso negato" + redirect a `/surveys`.
+- Stesso problema su `/report-archive`.
 
-## Modello ruoli (3 stati mutuamente esclusivi nella UI)
-- **user** — compila survey (come ora)
-- **sub_admin** — può fare tutto quello che fa un user, più: creare/modificare/eliminare le **proprie** survey e vedere risposte/analisi/report **solo delle proprie** survey
-- **super_admin** — equivalente all'admin attuale: vede e gestisce tutto, gestisce gli utenti e i ruoli
+Nessun problema sulle policy di `surveys`, `survey_reports`, `survey_analyses`, `survey_responses`: usano funzioni `SECURITY DEFINER` (`is_super_admin`, `is_sub_admin`, `owns_survey`) che bypassano RLS, quindi una volta sbloccata la lettura del ruolo tutto il resto funziona.
 
-Gli admin attuali vengono migrati a **super_admin**.
+## Fix (una sola migration)
 
-## Database (migration unica)
+Aggiungere alla tabella `user_roles` una policy `SELECT` che permetta a ogni utente autenticato di leggere **solo le proprie righe**:
 
-1. Rinomino il valore enum `admin` → `super_admin` e aggiungo `sub_admin` ad `app_role`.
-2. Aggiungo helper SQL:
-   - `is_admin(uid)` = super_admin OR sub_admin
-   - `owns_survey(uid, survey_id)` = creator_id match
-3. Riscrivo le **RLS** di:
-   - `surveys`: SELECT → super_admin tutto, sub_admin solo le proprie, utenti solo `is_active`. INSERT → super_admin o sub_admin (con `creator_id = auth.uid()`). UPDATE/DELETE → super_admin tutto, sub_admin solo le proprie.
-   - `survey_responses`: super_admin tutto, sub_admin solo risposte a survey di cui è owner.
-   - `survey_analyses` e `survey_reports`: stessa logica (super_admin tutto, sub_admin solo per le proprie survey).
-4. Edge function `delete-user` continua a richiedere super_admin (sub_admin non può cancellare utenti).
+```sql
+CREATE POLICY "Users can view own roles"
+  ON public.user_roles
+  FOR SELECT
+  TO authenticated
+  USING (user_id = auth.uid());
+```
 
-## Frontend
+La policy esistente "Admins can view all roles" resta invariata (i super_admin continuano a vedere tutto per la pagina Users). Le due policy SELECT sono in OR, quindi nessuna regressione.
 
-- **`useUserRole`**: ritorna `{ role, isSuperAdmin, isSubAdmin, isAnyAdmin, loading }`.
-- **`Navigation`**: link "Utenti" solo per super_admin; "Survey Admin", "Report" e "Dashboard" per super_admin e sub_admin.
-- **`Users.tsx`**: nuova colonna **Ruolo** con un controllo a 3 stati (segmented buttons): `User` / `Sub-admin` / `Super-admin`. Un click cambia il ruolo (chiama backend: rimuove vecchio ruolo, inserisce nuovo). Selezione multipla per eliminare resta invariata, ma esclude qualunque admin (sub o super).
-- **`Surveys.tsx`** (compilazione): invariato.
-- **`SurveysAdmin.tsx`**: la query filtra automaticamente via RLS (sub_admin vede solo le sue). All'INSERT viene passato `creator_id = auth.uid()`. Bottoni edit/delete sempre visibili: le RLS bloccano lato DB.
-- **`SurveyAnalysis.tsx` / `ReportArchive.tsx` / `Dashboard.tsx`**: nessuna modifica logica — RLS limita già i dati visibili al sub_admin.
-- Stringhe i18n: aggiunte `users.role.user`, `users.role.subAdmin`, `users.role.superAdmin`, badge e tooltip — sia IT che EN.
+## Cosa NON tocco
+- Nessuna modifica al frontend: hook, Navigation, SurveysAdmin, ReportArchive, Users restano come sono.
+- Nessuna modifica alle altre policy né alle funzioni `SECURITY DEFINER`.
+- Nessuna modifica ai dati esistenti.
 
-## Migrazione dati
-Gli utenti che oggi hanno `role = 'admin'` diventano `role = 'super_admin'` (gestito dal rename dell'enum value).
-
-## Cosa NON cambia
-- Flusso compilazione survey, validazioni, generazione report AI, traduzioni, storage bucket, edge functions logica AI.
-- Sub_admin **non** può gestire utenti né vedere/modificare survey altrui.
-
-Confermi? Procedo con migration + tutte le modifiche frontend in una sola passata.
+## Verifica post-fix
+1. Login come sotto-admin → la nav mostra "Survey Admin" e "Profilo".
+2. Apertura di `/surveys-admin` → vede solo le proprie survey (filtro già in vigore).
+3. Apertura di `/report-archive` → vede solo i report delle proprie survey (RLS già a posto).
+4. Login come super_admin → continua a vedere tutto, inclusa la pagina Users.
