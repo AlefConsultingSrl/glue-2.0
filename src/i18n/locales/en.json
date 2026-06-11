@@ -46,6 +46,8 @@
     "codeNotFound": "Invalid code or survey not available",
     "codeUnlocked": "Survey unlocked",
     "accessSurvey": "Access survey",
+    "optionalEmailLabel": "Email (optional)",
+    "optionalEmailHint": "If left empty, your response will be recorded as a guest.",
     "userHint": "Enter your email to access and complete the active surveys",
     "adminHint": "Reserved for administrators",
     "email": "Email",

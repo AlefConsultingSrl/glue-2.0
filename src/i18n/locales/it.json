@@ -46,6 +46,8 @@
     "codeNotFound": "Codice non valido o survey non disponibile",
     "codeUnlocked": "Survey sbloccata",
     "accessSurvey": "Accedi alla survey",
+    "optionalEmailLabel": "Email (facoltativo)",
+    "optionalEmailHint": "Se non inserita, la risposta verrà registrata come ospite.",
     "userHint": "Inserisci la tua email per accedere e compilare le survey attive",
     "adminHint": "Accesso riservato agli amministratori",
     "email": "Email",

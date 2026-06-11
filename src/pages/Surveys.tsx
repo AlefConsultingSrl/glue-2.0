@@ -132,9 +132,23 @@ const Surveys = () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error(t("toast.notAuthenticated"));
+      let respondentLabel = localStorage.getItem(`glue_respondent_label_${user.id}`) || null;
+      if (!respondentLabel) {
+        if (user.email) {
+          respondentLabel = user.email;
+        } else {
+          try {
+            const res = await fetch("https://api.ipify.org?format=json");
+            const json = await res.json();
+            respondentLabel = `guest - ${json?.ip || "unknown"}`;
+          } catch {
+            respondentLabel = "guest - unknown";
+          }
+        }
+      }
       const { error } = await supabase.from('survey_responses').insert({
-        survey_id: selectedSurvey.id, user_id: user.id, responses: responses
-      });
+        survey_id: selectedSurvey.id, user_id: user.id, responses: responses, respondent_label: respondentLabel
+      } as any);
       if (error) throw error;
       toast.success(t("toast.responsesSent"));
       setDialogOpen(false);
