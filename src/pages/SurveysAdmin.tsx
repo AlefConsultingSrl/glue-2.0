@@ -77,7 +77,7 @@ const SurveysAdmin = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error(t("toast.notAuthenticated"));
       const { error } = await supabase.from('surveys').insert({
-        title: newSurvey.title, questions: validQuestions, creator_id: user.id
+        title: newSurvey.title, questions: validQuestions, creator_id: user.id, code: ""
       });
       if (error) throw error;
       toast.success(t("toast.surveyCreated"));
