@@ -95,6 +95,15 @@ const SurveyStandalone = () => {
     }
   };
 
+  const isCurrentUserAdmin = async (uid: string): Promise<boolean> => {
+    const { data: roles } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid)
+      .in("role", ["super_admin", "sub_admin"]);
+    return !!roles?.length;
+  };
+
   const kickUser = async (uid: string) => {
     try {
       const remaining = getUnlockedIds(uid).filter((id) => id !== surveyId);
@@ -156,7 +165,10 @@ const SurveyStandalone = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (error.code === "23505") {
         toast.error(t("toast.alreadyAnswered"));
-        if (user) await kickUser(user.id);
+        if (user) {
+          if (await isCurrentUserAdmin(user.id)) navigate("/surveys", { replace: true });
+          else await kickUser(user.id);
+        }
       } else {
         toast.error(error.message || t("toast.responseError"));
       }
