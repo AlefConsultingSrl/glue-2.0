@@ -19,6 +19,7 @@ const Auth = () => {
 
   const [adminForm, setAdminForm] = useState({ email: "", password: "" });
   const [userEmail, setUserEmail] = useState("");
+  const [surveyCode, setSurveyCode] = useState("");
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,6 +72,59 @@ const Auth = () => {
     }
   };
 
+  const handleCodeAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = surveyCode.trim().toUpperCase();
+    if (!code) {
+      toast.error(t("auth.codeRequired", "Inserisci un codice survey"));
+      return;
+    }
+    setLoading(true);
+    try {
+      // Sign in anonymously so we can read & respond under RLS
+      const { data: { session } } = await supabase.auth.getSession();
+      let uid = session?.user?.id;
+      if (!uid) {
+        const { data, error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+        uid = data.user?.id;
+      }
+
+      const { data: survey, error: sErr } = await supabase
+        .from("surveys")
+        .select("id, code, is_active, is_frozen")
+        .eq("code", code)
+        .eq("is_active", true)
+        .eq("is_frozen", false)
+        .maybeSingle();
+
+      if (sErr || !survey) {
+        toast.error(t("auth.codeNotFound", "Codice non valido o survey non disponibile"));
+        return;
+      }
+
+      // Unlock this survey for the current (anonymous) user
+      if (uid) {
+        const key = `glue_unlocked_surveys_${uid}`;
+        try {
+          const raw = localStorage.getItem(key);
+          const arr: string[] = raw ? JSON.parse(raw) : [];
+          if (!arr.includes(survey.id)) arr.push(survey.id);
+          localStorage.setItem(key, JSON.stringify(arr));
+        } catch {
+          localStorage.setItem(key, JSON.stringify([survey.id]));
+        }
+      }
+
+      toast.success(t("auth.codeUnlocked", "Survey sbloccata"));
+      navigate("/surveys");
+    } catch (error: any) {
+      toast.error(error.message || t("toast.genericError"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
       <div className="absolute top-4 right-4">
@@ -85,11 +139,36 @@ const Auth = () => {
           <CardDescription className="text-center">{t("auth.subtitle")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="user" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+          <Tabs defaultValue="code" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="code">{t("auth.tabCode", "Codice Survey")}</TabsTrigger>
               <TabsTrigger value="user">{t("auth.tabUser")}</TabsTrigger>
               <TabsTrigger value="admin">{t("auth.tabAdmin")}</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="code" className="space-y-4 mt-4">
+              <p className="text-sm text-muted-foreground text-center">
+                {t("auth.codeHint", "Inserisci il codice della survey per accedere senza registrazione")}
+              </p>
+              <form onSubmit={handleCodeAccess} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="surveyCode">{t("auth.codeLabel", "Codice Survey")}</Label>
+                  <Input
+                    id="surveyCode"
+                    type="text"
+                    placeholder={t("auth.codePlaceholder", "Es. ABC123")}
+                    value={surveyCode}
+                    onChange={(e) => setSurveyCode(e.target.value.toUpperCase())}
+                    required
+                    className="border-2 font-mono uppercase"
+                    maxLength={12}
+                  />
+                </div>
+                <Button type="submit" className="w-full" variant="hero" disabled={loading}>
+                  {loading ? t("auth.loading") : t("auth.accessSurvey", "Accedi alla survey")}
+                </Button>
+              </form>
+            </TabsContent>
 
             <TabsContent value="user" className="space-y-4 mt-4">
               <p className="text-sm text-muted-foreground text-center">{t("auth.userHint")}</p>
