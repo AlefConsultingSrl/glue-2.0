@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 
 const Surveys = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { t, i18n } = useTranslation();
   const { isSuperAdmin, isSubAdmin, loading: roleLoading, userId } = useUserRole();
   const [surveys, setSurveys] = useState<any[]>([]);
@@ -39,6 +40,18 @@ const Surveys = () => {
     };
     init();
   }, [navigate, roleLoading, isSuperAdmin, isSubAdmin, userId]);
+
+  // Auto-open survey when ?open=<id> is in the URL
+  useEffect(() => {
+    const openId = searchParams.get("open");
+    if (!openId || loading || dialogOpen) return;
+    const survey = surveys.find((s) => s.id === openId);
+    if (survey && !userResponses.has(survey.id)) {
+      openSurveyDialog(survey);
+      searchParams.delete("open");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [surveys, loading, userResponses, searchParams]);
 
   const loadSurveys = async () => {
     setLoading(true);
