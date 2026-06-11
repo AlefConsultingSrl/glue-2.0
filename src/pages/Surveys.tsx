@@ -42,23 +42,22 @@ const Surveys = () => {
 
   const loadSurveys = async () => {
     setLoading(true);
-    let query = supabase.from('surveys').select('*').eq('is_active', true).eq('is_frozen', false).order('created_at', { ascending: false });
+    const base = supabase.from('surveys').select('*').eq('is_active', true).eq('is_frozen', false).order('created_at', { ascending: false });
     if (isSuperAdmin) {
-      // all active surveys
+      const { data } = await base;
+      setSurveys(data || []);
     } else if (isSubAdmin && userId) {
-      query = query.eq('creator_id', userId);
-    } else {
-      // normal user: only previously unlocked codes (from localStorage)
       const unlocked = getUnlockedIds();
-      if (unlocked.length === 0) {
-        setSurveys([]);
-        setLoading(false);
-        return;
-      }
-      query = query.in('id', unlocked);
+      const orParts = [`creator_id.eq.${userId}`];
+      if (unlocked.length > 0) orParts.push(`id.in.(${unlocked.join(',')})`);
+      const { data } = await base.or(orParts.join(','));
+      setSurveys(data || []);
+    } else {
+      const unlocked = getUnlockedIds();
+      if (unlocked.length === 0) { setSurveys([]); setLoading(false); return; }
+      const { data } = await base.in('id', unlocked);
+      setSurveys(data || []);
     }
-    const { data } = await query;
-    if (data) setSurveys(data);
     setLoading(false);
   };
 
