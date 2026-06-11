@@ -128,7 +128,7 @@ const Auth = () => {
       }
 
       toast.success(t("auth.codeUnlocked", "Survey sbloccata"));
-      navigate("/surveys");
+      navigate(`/surveys?open=${survey.id}`);
     } catch (error: any) {
       toast.error(error.message || t("toast.genericError"));
     } finally {
