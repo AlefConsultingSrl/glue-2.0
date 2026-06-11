@@ -9,36 +9,95 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ClipboardList, Send } from "lucide-react";
+import { ClipboardList, Send, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const Surveys = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { isSuperAdmin, isSubAdmin, loading: roleLoading, userId } = useUserRole();
   const [surveys, setSurveys] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [codeInput, setCodeInput] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
   const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [responses, setResponses] = useState<string[]>([]);
   const [userResponses, setUserResponses] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const checkAuthAndLoadSurveys = async () => {
+    const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { navigate("/auth"); return; }
+      if (roleLoading) return;
       await loadSurveys();
       await loadUserResponses();
     };
-    checkAuthAndLoadSurveys();
-  }, [navigate]);
+    init();
+  }, [navigate, roleLoading, isSuperAdmin, isSubAdmin, userId]);
 
   const loadSurveys = async () => {
-    const { data } = await supabase.from('surveys').select('*').eq('is_active', true).eq('is_frozen', false).order('created_at', { ascending: false });
+    setLoading(true);
+    let query = supabase.from('surveys').select('*').eq('is_active', true).eq('is_frozen', false).order('created_at', { ascending: false });
+    if (isSuperAdmin) {
+      // all active surveys
+    } else if (isSubAdmin && userId) {
+      query = query.eq('creator_id', userId);
+    } else {
+      // normal user: only previously unlocked codes (from localStorage)
+      const unlocked = getUnlockedIds();
+      if (unlocked.length === 0) {
+        setSurveys([]);
+        setLoading(false);
+        return;
+      }
+      query = query.in('id', unlocked);
+    }
+    const { data } = await query;
     if (data) setSurveys(data);
     setLoading(false);
+  };
+
+  const getUnlockedIds = (): string[] => {
+    try {
+      const raw = localStorage.getItem(`glue_unlocked_surveys_${userId}`);
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  };
+
+  const addUnlockedId = (id: string) => {
+    const ids = new Set(getUnlockedIds());
+    ids.add(id);
+    localStorage.setItem(`glue_unlocked_surveys_${userId}`, JSON.stringify([...ids]));
+  };
+
+  const unlockByCode = async () => {
+    const code = codeInput.trim().toUpperCase();
+    if (!code) {
+      toast.error(t("surveys.codeRequired", "Inserisci un codice survey"));
+      return;
+    }
+    setUnlocking(true);
+    const { data, error } = await supabase
+      .from('surveys')
+      .select('*')
+      .eq('code', code)
+      .eq('is_active', true)
+      .eq('is_frozen', false)
+      .maybeSingle();
+    setUnlocking(false);
+    if (error || !data) {
+      toast.error(t("surveys.codeNotFound", "Codice non valido o survey non disponibile"));
+      return;
+    }
+    addUnlockedId(data.id);
+    setCodeInput("");
+    toast.success(t("surveys.codeUnlocked", "Survey sbloccata"));
+    await loadSurveys();
   };
 
   const loadUserResponses = async () => {
@@ -89,8 +148,9 @@ const Surveys = () => {
 
   const filteredSurveys = surveys.filter(s => s.title?.toLowerCase().includes(searchTerm.toLowerCase()));
   const dateLocale = i18n.language?.startsWith("en") ? "en-US" : "it-IT";
+  const showCodeInput = !isSuperAdmin && !isSubAdmin;
 
-  if (loading) {
+  if (loading || roleLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
@@ -109,6 +169,35 @@ const Surveys = () => {
             {t("surveys.title")}
           </h1>
 
+          {showCodeInput && (
+            <Card className="border-2 shadow-[var(--shadow-medium)]">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <KeyRound className="h-5 w-5" />
+                  {t("surveys.enterCodeTitle", "Inserisci codice survey")}
+                </CardTitle>
+                <CardDescription>
+                  {t("surveys.enterCodeDesc", "Inserisci il codice che ti è stato fornito per sbloccare una survey.")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-2">
+                  <Input
+                    placeholder={t("surveys.codePlaceholder", "Es. ABC123")}
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => { if (e.key === "Enter") unlockByCode(); }}
+                    className="border-2 font-mono uppercase"
+                    maxLength={12}
+                  />
+                  <Button variant="hero" onClick={unlockByCode} disabled={unlocking}>
+                    {t("surveys.unlock", "Sblocca")}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           <Card className="border-2 shadow-[var(--shadow-medium)]">
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -122,7 +211,11 @@ const Surveys = () => {
             <CardContent>
               <div className="space-y-4">
                 {filteredSurveys.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8">{t("surveys.noActive")}</p>
+                  <p className="text-center text-muted-foreground py-8">
+                    {showCodeInput
+                      ? t("surveys.noUnlocked", "Nessuna survey disponibile. Inserisci un codice per sbloccarne una.")
+                      : t("surveys.noActive")}
+                  </p>
                 ) : (
                   filteredSurveys.map((survey) => (
                     <Card key={survey.id} className="border-2 hover:border-primary transition-all">
