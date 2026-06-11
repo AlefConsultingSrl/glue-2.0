@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { it, enUS } from "date-fns/locale";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 interface Report {
   id: string;
@@ -35,7 +36,7 @@ const ReportArchive = () => {
     const hasAdmin = roles && roles.length > 0;
     if (!hasAdmin) {
       toast.error(t("toast.accessDenied"));
-      navigate("/surveys");
+      navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
       return;
     }
     await loadReports();

@@ -9,6 +9,7 @@ import { Loader2, FileText, Download, Languages } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import jsPDF from "jspdf";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 const SurveyAnalysis = () => {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ const SurveyAnalysis = () => {
     const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
     if (!roles || roles.length === 0) {
       toast.error(t("toast.accessDenied"));
-      navigate("/surveys");
+      navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
       return;
     }
     await loadSurveyData();

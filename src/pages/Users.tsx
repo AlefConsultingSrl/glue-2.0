@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useUserRole } from "@/hooks/useUserRole";
 import { cn } from "@/lib/utils";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 type RoleValue = "user" | "sub_admin" | "super_admin";
 
@@ -33,7 +34,9 @@ const Users = () => {
   useEffect(() => {
     if (!roleLoading && !isSuperAdmin) {
       toast.error(t("toast.accessDenied"));
-      navigate("/surveys");
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        navigate(user ? getStandaloneSurveyPath(user.id) : "/auth", { replace: true });
+      });
     }
   }, [roleLoading, isSuperAdmin, navigate, t]);
 
