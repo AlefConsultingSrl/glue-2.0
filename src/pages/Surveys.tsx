@@ -125,6 +125,10 @@ const Surveys = () => {
   };
 
   const openSurveyDialog = (survey: any) => {
+    if (isSuperAdmin || isSubAdmin) {
+      navigate(`/survey/${survey.id}`);
+      return;
+    }
     setSelectedSurvey(survey);
     const questions = survey.questions as string[];
     setResponses(new Array(questions.length).fill(""));

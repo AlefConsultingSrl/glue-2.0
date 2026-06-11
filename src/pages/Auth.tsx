@@ -84,6 +84,7 @@ const Auth = () => {
 
       if (sErr || !survey) {
         toast.error(t("auth.codeNotFound", "Codice non valido o survey non disponibile"));
+        await supabase.auth.signOut();
         return;
       }
 

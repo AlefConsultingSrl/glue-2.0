@@ -36,7 +36,14 @@ const SurveyStandalone = () => {
       }
 
       const unlockedIds = getUnlockedIds(session.user.id);
-      if (!unlockedIds.includes(surveyId)) {
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .in("role", ["super_admin", "sub_admin"]);
+      const isAdmin = !!roles?.length;
+
+      if (!isAdmin && !unlockedIds.includes(surveyId)) {
         await supabase.auth.signOut();
         navigate("/auth", { replace: true });
         return;
@@ -138,7 +145,13 @@ const SurveyStandalone = () => {
 
       if (error) throw error;
       toast.success(t("toast.responsesSent"));
-      await kickUser(user.id);
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .in("role", ["super_admin", "sub_admin"]);
+      if (roles?.length) navigate("/surveys", { replace: true });
+      else await kickUser(user.id);
     } catch (error: any) {
       const { data: { user } } = await supabase.auth.getUser();
       if (error.code === "23505") {
