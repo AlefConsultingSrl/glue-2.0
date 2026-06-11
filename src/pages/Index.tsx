@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import logoGlue from "@/assets/logo-glue.png";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -13,7 +14,9 @@ const Index = () => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate("/dashboard");
+        const { data: roles } = await supabase
+          .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
+        navigate(roles && roles.length > 0 ? "/dashboard" : getStandaloneSurveyPath(session.user.id), { replace: true });
       } else {
         setLoading(false);
       }

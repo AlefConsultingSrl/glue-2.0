@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
 import { useUserRole } from "@/hooks/useUserRole";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 const Surveys = () => {
   const navigate = useNavigate();
@@ -35,6 +36,10 @@ const Surveys = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { navigate("/auth"); return; }
       if (roleLoading) return;
+      if (!isSuperAdmin && !isSubAdmin) {
+        navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
+        return;
+      }
       await loadSurveys();
       await loadUserResponses();
     };
