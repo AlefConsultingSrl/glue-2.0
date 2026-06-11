@@ -327,6 +327,7 @@ const SurveysAdmin = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("surveysAdmin.tableTitle")}</TableHead>
+                    <TableHead>{t("surveysAdmin.tableCode", "Codice")}</TableHead>
                     <TableHead>{t("surveysAdmin.tableCreated")}</TableHead>
                     <TableHead>{t("surveysAdmin.tableStatus")}</TableHead>
                     <TableHead className="text-right">{t("surveysAdmin.tableActions")}</TableHead>
@@ -339,6 +340,15 @@ const SurveysAdmin = () => {
                         className={`font-medium ${!survey.is_frozen ? 'cursor-pointer hover:text-primary underline' : ''}`}
                         onClick={() => !survey.is_frozen && openEditDialog(survey)}>
                         {survey.title}
+                      </TableCell>
+                      <TableCell>
+                        <code
+                          className="px-2 py-1 rounded bg-muted font-mono text-sm cursor-pointer hover:bg-muted/70"
+                          onClick={() => { navigator.clipboard.writeText(survey.code); toast.success(t("surveysAdmin.codeCopied", "Codice copiato")); }}
+                          title={t("surveysAdmin.copyCode", "Clicca per copiare")}
+                        >
+                          {survey.code}
+                        </code>
                       </TableCell>
                       <TableCell>{new Date(survey.created_at).toLocaleDateString(dateLocale)}</TableCell>
                       <TableCell>
