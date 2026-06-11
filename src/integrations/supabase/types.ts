@@ -130,6 +130,7 @@ export type Database = {
       }
       surveys: {
         Row: {
+          code: string
           created_at: string
           creator_id: string
           id: string
@@ -140,6 +141,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          code: string
           created_at?: string
           creator_id: string
           id?: string
@@ -150,6 +152,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          code?: string
           created_at?: string
           creator_id?: string
           id?: string
@@ -187,6 +190,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      generate_survey_code: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
