@@ -148,7 +148,7 @@ const Surveys = () => {
 
   const filteredSurveys = surveys.filter(s => s.title?.toLowerCase().includes(searchTerm.toLowerCase()));
   const dateLocale = i18n.language?.startsWith("en") ? "en-US" : "it-IT";
-  const showCodeInput = !isSuperAdmin && !isSubAdmin;
+  const showCodeInput = !isSuperAdmin;
 
   if (loading || roleLoading) {
     return (
