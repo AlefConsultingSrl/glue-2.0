@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const Profile = () => {
       if (!session) { navigate("/auth"); return; }
       const { data: roles } = await supabase
         .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
-      if (!roles || roles.length === 0) { navigate("/surveys"); return; }
+      if (!roles || roles.length === 0) { navigate(getStandaloneSurveyPath(session.user.id), { replace: true }); return; }
       const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
       if (data) setProfile({ full_name: data.full_name || "", email: data.email || "" });
       setLoading(false);

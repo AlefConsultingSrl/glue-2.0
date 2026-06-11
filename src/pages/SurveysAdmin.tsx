@@ -15,6 +15,7 @@ import { Plus, Trash2, Lock, Unlock, Database, FileText, Filter } from "lucide-r
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { surveyQuestionsSchema } from "@/lib/surveyValidation";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 const SurveysAdmin = () => {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ const SurveysAdmin = () => {
       const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
       if (!roles || roles.length === 0) {
         toast.error(t("toast.accessDenied"));
-        navigate("/surveys");
+        navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
         return;
       }
       const isSuper = roles.some((r: any) => r.role === 'super_admin');

@@ -5,6 +5,7 @@ import Navigation from "@/components/Navigation";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Users, FileText, ClipboardList } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const Dashboard = () => {
         .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
       const userIsAdmin = !!(roles && roles.length > 0);
       setIsAdmin(userIsAdmin);
-      if (!userIsAdmin) { navigate("/surveys"); return; }
+      if (!userIsAdmin) { navigate(getStandaloneSurveyPath(session.user.id), { replace: true }); return; }
       setLoading(false);
     };
     checkAuth();
