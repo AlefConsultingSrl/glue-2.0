@@ -10,8 +10,6 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
-const USER_DEFAULT_PASSWORD = "glue_user_default_2024!";
-
 const Auth = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -36,29 +34,6 @@ const Auth = () => {
       toast.error(error.message || t("toast.genericError"));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const signInOrUpWithEmail = async (email: string) => {
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password: USER_DEFAULT_PASSWORD,
-    });
-    if (signInError) {
-      if (signInError.message.includes("Invalid login credentials")) {
-        const { error: signUpError } = await supabase.auth.signUp({
-          email,
-          password: USER_DEFAULT_PASSWORD,
-        });
-        if (signUpError) throw signUpError;
-        const { error: retryError } = await supabase.auth.signInWithPassword({
-          email,
-          password: USER_DEFAULT_PASSWORD,
-        });
-        if (retryError) throw retryError;
-      } else {
-        throw signInError;
-      }
     }
   };
 
@@ -88,15 +63,13 @@ const Auth = () => {
       let uid: string | undefined;
       let label: string;
 
+      const { data, error } = await supabase.auth.signInAnonymously();
+      if (error) throw error;
+      uid = data.user?.id;
+
       if (email) {
-        await signInOrUpWithEmail(email);
-        const { data: { user } } = await supabase.auth.getUser();
-        uid = user?.id;
         label = email;
       } else {
-        const { data, error } = await supabase.auth.signInAnonymously();
-        if (error) throw error;
-        uid = data.user?.id;
         const ip = await fetchGuestIp();
         label = `guest - ${ip}`;
       }
