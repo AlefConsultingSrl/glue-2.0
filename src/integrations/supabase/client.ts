@@ -13,6 +13,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storage: localStorage,
     storageKey: "alta-glue-session",
     persistSession: true,
+    detectSessionInUrl: false,
     // Studio refreshes the shared login. A second refresh here rotates that token and drops the user.
     autoRefreshToken: false,
   }

@@ -14,12 +14,17 @@ const Index = () => {
   useEffect(() => {
     const checkSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        const role = await readPlatformRole(session.user.id);
-        navigate(isAdminRole(role) ? "/dashboard" : getStandaloneSurveyPath(session.user.id), { replace: true });
-      } else {
+      if (!session) {
         setLoading(false);
+        return;
       }
+      const role = await readPlatformRole(session.user.id);
+      const path = isAdminRole(role) ? "/dashboard" : getStandaloneSurveyPath(session.user.id);
+      if (path === window.location.pathname) {
+        setLoading(false);
+        return;
+      }
+      navigate(path, { replace: true });
     };
     checkSession();
   }, [navigate]);

@@ -37,8 +37,11 @@ const Surveys = () => {
       if (!session) { navigate("/"); return; }
       if (roleLoading) return;
       if (!isSuperAdmin && !isSubAdmin) {
-        navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
-        return;
+        const path = getStandaloneSurveyPath(session.user.id);
+        if (path !== "/surveys") {
+          navigate(path, { replace: true });
+          return;
+        }
       }
       await loadSurveys();
       await loadUserResponses();

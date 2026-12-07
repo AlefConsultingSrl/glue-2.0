@@ -8,24 +8,35 @@ export const useUserRole = () => {
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    const checkRole = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setUserId(user.id);
-        setRole(await readPlatformRole(user.id));
-      } else {
+    let active = true;
+    const apply = (nextUserId: string | null) => {
+      if (!active) return;
+      if (!nextUserId) {
+        setUserId(null);
         setRole(null);
+        setLoading(false);
+        return;
       }
-      setLoading(false);
+      setUserId(nextUserId);
+      void readPlatformRole(nextUserId).then((nextRole) => {
+        if (!active) return;
+        setRole(nextRole);
+        setLoading(false);
+      });
     };
 
-    checkRole();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      checkRole();
+    void supabase.auth.getSession().then(({ data }) => {
+      apply(data.session?.user.id ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => apply(session?.user.id ?? null), 0);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const isSuperAdmin = role === "super_admin";
