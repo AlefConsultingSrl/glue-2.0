@@ -3,9 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Users, FileText, ClipboardList } from "lucide-react";
+import { User, FileText, ClipboardList } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
+import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -17,18 +18,16 @@ const Dashboard = () => {
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
+      if (!session) { navigate("/"); return; }
       setUser(session.user);
-      const { data: roles } = await supabase
-        .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
-      const userIsAdmin = !!(roles && roles.length > 0);
+      const userIsAdmin = isAdminRole(await readPlatformRole(session.user.id));
       setIsAdmin(userIsAdmin);
       if (!userIsAdmin) { navigate(getStandaloneSurveyPath(session.user.id), { replace: true }); return; }
       setLoading(false);
     };
     checkAuth();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT') navigate("/auth");
+      if (event === 'SIGNED_OUT') navigate("/");
       else if (session) setUser(session.user);
     });
     return () => subscription.unsubscribe();
@@ -73,18 +72,6 @@ const Dashboard = () => {
 
             {isAdmin && (
               <>
-                <Card className="cursor-pointer hover:shadow-[var(--shadow-medium)] transition-all duration-300 border-2 hover:border-primary" onClick={() => navigate("/users")}>
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div className="p-3 rounded-lg bg-secondary/10"><Users className="h-6 w-6 text-secondary" /></div>
-                      <div>
-                        <CardTitle>{t("dashboard.usersTitle")}</CardTitle>
-                        <CardDescription>{t("dashboard.usersDesc")}</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                </Card>
-
                 <Card className="cursor-pointer hover:shadow-[var(--shadow-medium)] transition-all duration-300 border-2 hover:border-primary" onClick={() => navigate("/surveys-admin")}>
                   <CardHeader>
                     <div className="flex items-center gap-3">

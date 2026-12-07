@@ -4,10 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
+import { glueRouterBasename } from "./lib/app-base";
 import Profile from "./pages/Profile";
-import Users from "./pages/Users";
 import SurveysAdmin from "./pages/SurveysAdmin";
 import Surveys from "./pages/Surveys";
 import SurveyStandalone from "./pages/SurveyStandalone";
@@ -22,13 +21,11 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter basename={glueRouterBasename(import.meta.env.BASE_URL)}>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/auth" element={<Auth />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/users" element={<Users />} />
           <Route path="/surveys-admin" element={<SurveysAdmin />} />
           <Route path="/surveys-admin/analysis/:surveyId" element={<SurveyAnalysis />} />
           <Route path="/report-archive" element={<ReportArchive />} />

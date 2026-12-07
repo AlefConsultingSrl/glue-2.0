@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-
-type Role = "super_admin" | "sub_admin" | "user" | null;
+import { isAdminRole, readPlatformRole, type PlatformRole } from "@/lib/platformRole";
 
 export const useUserRole = () => {
-  const [role, setRole] = useState<Role>(null);
+  const [role, setRole] = useState<PlatformRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -13,15 +12,7 @@ export const useUserRole = () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setUserId(user.id);
-        const { data: roles } = await supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', user.id);
-
-        const rolesList = (roles || []).map((r) => r.role as string);
-        if (rolesList.includes("super_admin")) setRole("super_admin");
-        else if (rolesList.includes("sub_admin")) setRole("sub_admin");
-        else setRole("user");
+        setRole(await readPlatformRole(user.id));
       } else {
         setRole(null);
       }
@@ -39,9 +30,7 @@ export const useUserRole = () => {
 
   const isSuperAdmin = role === "super_admin";
   const isSubAdmin = role === "sub_admin";
-  const isAnyAdmin = isSuperAdmin || isSubAdmin;
-
-  // Backwards compatibility
+  const isAnyAdmin = isAdminRole(role);
   const isAdmin = isAnyAdmin;
 
   return { role, isAdmin, isSuperAdmin, isSubAdmin, isAnyAdmin, loading, userId };

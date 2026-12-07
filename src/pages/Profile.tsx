@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
+import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -20,12 +21,13 @@ const Profile = () => {
   useEffect(() => {
     const loadProfile = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
-      const { data: roles } = await supabase
-        .from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
-      if (!roles || roles.length === 0) { navigate(getStandaloneSurveyPath(session.user.id), { replace: true }); return; }
-      const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
-      if (data) setProfile({ full_name: data.full_name || "", email: data.email || "" });
+      if (!session) { navigate("/"); return; }
+      if (!isAdminRole(await readPlatformRole(session.user.id))) { navigate(getStandaloneSurveyPath(session.user.id), { replace: true }); return; }
+      const { data } = await supabase.schema("platform").from("profiles").select("first_name, last_name, email").eq("id", session.user.id).maybeSingle();
+      if (data) {
+        const fullName = [data.first_name, data.last_name].filter(Boolean).join(" ");
+        setProfile({ full_name: fullName, email: data.email || "" });
+      }
       setLoading(false);
     };
     loadProfile();
@@ -37,7 +39,11 @@ const Profile = () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error(t("toast.notAuthenticated"));
-      const { error } = await supabase.from('profiles').update({ full_name: profile.full_name, email: profile.email }).eq('id', user.id);
+      const [firstName, ...rest] = profile.full_name.trim().split(/\s+/);
+      const { error } = await supabase.schema("platform").from("profiles").update({
+        first_name: firstName || null,
+        last_name: rest.join(" ") || null,
+      }).eq("id", user.id);
       if (error) throw error;
       toast.success(t("toast.profileUpdated"));
     } catch (error: any) {
@@ -79,7 +85,7 @@ const Profile = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">{t("profile.email")}</Label>
-                  <Input id="email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} className="border-2" />
+                  <Input id="email" type="email" value={profile.email} readOnly className="border-2" />
                 </div>
                 <Button type="submit" variant="hero" disabled={saving} className="w-full">
                   {saving ? t("common.saving") : t("profile.saveChanges")}

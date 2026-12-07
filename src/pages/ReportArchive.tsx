@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { it, enUS } from "date-fns/locale";
 import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
+import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 
 interface Report {
   id: string;
@@ -31,10 +32,8 @@ const ReportArchive = () => {
 
   const checkAdminAndLoadReports = async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { navigate("/auth"); return; }
-    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
-    const hasAdmin = roles && roles.length > 0;
-    if (!hasAdmin) {
+    if (!session) { navigate("/"); return; }
+    if (!isAdminRole(await readPlatformRole(session.user.id))) {
       toast.error(t("toast.accessDenied"));
       navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
       return;

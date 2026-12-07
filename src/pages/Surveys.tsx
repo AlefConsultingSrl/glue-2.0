@@ -34,7 +34,7 @@ const Surveys = () => {
   useEffect(() => {
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/auth"); return; }
+      if (!session) { navigate("/"); return; }
       if (roleLoading) return;
       if (!isSuperAdmin && !isSubAdmin) {
         navigate(getStandaloneSurveyPath(session.user.id), { replace: true });

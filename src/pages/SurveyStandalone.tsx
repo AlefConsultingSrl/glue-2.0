@@ -10,6 +10,8 @@ import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
+import { publicAsset } from "@/lib/publicAsset";
+import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 
 const SurveyStandalone = () => {
   const navigate = useNavigate();
@@ -25,27 +27,22 @@ const SurveyStandalone = () => {
 
     const loadSurvey = async () => {
       if (!surveyId) {
-        navigate("/auth", { replace: true });
+        navigate("/", { replace: true });
         return;
       }
 
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) {
-        navigate("/auth", { replace: true });
+        navigate("/", { replace: true });
         return;
       }
 
       const unlockedIds = getUnlockedIds(session.user.id);
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", session.user.id)
-        .in("role", ["super_admin", "sub_admin"]);
-      const isAdmin = !!roles?.length;
+      const isAdmin = isAdminRole(await readPlatformRole(session.user.id));
 
       if (!isAdmin && !unlockedIds.includes(surveyId)) {
-        await supabase.auth.signOut();
-        navigate("/auth", { replace: true });
+        await supabase.auth.signOut({ scope: "local" });
+        navigate("/", { replace: true });
         return;
       }
 
@@ -59,8 +56,8 @@ const SurveyStandalone = () => {
 
       if (error || !data) {
         toast.error(t("auth.codeNotFound", "Codice non valido o survey non disponibile"));
-        await supabase.auth.signOut();
-        navigate("/auth", { replace: true });
+        await supabase.auth.signOut({ scope: "local" });
+        navigate("/", { replace: true });
         return;
       }
 
@@ -96,12 +93,7 @@ const SurveyStandalone = () => {
   };
 
   const isCurrentUserAdmin = async (uid: string): Promise<boolean> => {
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", uid)
-      .in("role", ["super_admin", "sub_admin"]);
-    return !!roles?.length;
+    return isAdminRole(await readPlatformRole(uid));
   };
 
   const kickUser = async (uid: string) => {
@@ -113,8 +105,8 @@ const SurveyStandalone = () => {
       localStorage.removeItem(`glue_unlocked_surveys_${uid}`);
       localStorage.removeItem(`glue_respondent_label_${uid}`);
     }
-    await supabase.auth.signOut();
-    navigate("/auth", { replace: true });
+    await supabase.auth.signOut({ scope: "local" });
+    navigate("/", { replace: true });
   };
 
   const submitResponse = async () => {
@@ -154,12 +146,7 @@ const SurveyStandalone = () => {
 
       if (error) throw error;
       toast.success(t("toast.responsesSent"));
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .in("role", ["super_admin", "sub_admin"]);
-      if (roles?.length) navigate("/surveys", { replace: true });
+      if (isAdminRole(await readPlatformRole(user.id))) navigate("/surveys", { replace: true });
       else await kickUser(user.id);
     } catch (error: any) {
       const { data: { user } } = await supabase.auth.getUser();
@@ -192,7 +179,7 @@ const SurveyStandalone = () => {
       </div>
       <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 pt-10">
         <div className="text-center">
-          <img alt="GLUE Logo" className="mx-auto mb-4 h-20 w-auto" src="/lovable-uploads/bb023357-2daa-4629-a4d9-defb3800882d.png" />
+          <img alt="GLUE Logo" className="mx-auto mb-4 h-20 w-auto" src={publicAsset("/lovable-uploads/bb023357-2daa-4629-a4d9-defb3800882d.png")} />
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             {survey?.title}
           </h1>

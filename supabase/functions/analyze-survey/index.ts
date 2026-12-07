@@ -1,13 +1,11 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.84.0';
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.84.0";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -24,9 +22,27 @@ serve(async (req) => {
       throw new Error('ANTHROPIC_API_KEY not configured');
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const secretKey = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default as string | undefined;
+    if (!supabaseUrl || !secretKey) {
+      throw new Error('SUPABASE_URL or SUPABASE_SECRET_KEYS not configured');
+    }
+    const publishableKey = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}').default as string | undefined;
+    const authHeader = req.headers.get('Authorization');
+    if (!publishableKey || !authHeader) {
+      throw new Error('Unauthorized');
+    }
+    const callerClient = createClient(supabaseUrl, publishableKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: caller } } = await callerClient.auth.getUser();
+    if (!caller) throw new Error('Unauthorized');
+    const { data: profile } = await callerClient.schema('platform').from('profiles').select('role').eq('id', caller.id).maybeSingle();
+    if (profile?.role !== 'super_admin' && profile?.role !== 'sub_admin') {
+      throw new Error('Forbidden');
+    }
+
+    const supabase = createClient(supabaseUrl, secretKey);
 
     // Get survey details
     const { data: survey, error: surveyError } = await supabase
@@ -36,6 +52,9 @@ serve(async (req) => {
       .single();
 
     if (surveyError) throw surveyError;
+    if (profile?.role === 'sub_admin' && survey.creator_id !== caller.id) {
+      throw new Error('Forbidden');
+    }
 
     // Get all responses
     const { data: surveyResponses, error: responsesError } = await supabase

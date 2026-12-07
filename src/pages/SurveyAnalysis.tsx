@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import jsPDF from "jspdf";
 import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
+import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 
 const SurveyAnalysis = () => {
   const navigate = useNavigate();
@@ -27,9 +28,8 @@ const SurveyAnalysis = () => {
 
   const checkAdminAndLoadData = async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { navigate("/auth"); return; }
-    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id).in('role', ['super_admin', 'sub_admin']);
-    if (!roles || roles.length === 0) {
+    if (!session) { navigate("/"); return; }
+    if (!isAdminRole(await readPlatformRole(session.user.id))) {
       toast.error(t("toast.accessDenied"));
       navigate(getStandaloneSurveyPath(session.user.id), { replace: true });
       return;

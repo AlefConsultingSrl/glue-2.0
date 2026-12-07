@@ -1,19 +1,20 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "./ui/button";
-import { LogOut, User, Users, FileText, ClipboardList } from "lucide-react";
+import { LogOut, User, FileText, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useUserRole } from "@/hooks/useUserRole";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { publicAsset } from "@/lib/publicAsset";
 
 const Navigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { isSuperAdmin, isAnyAdmin, loading } = useUserRole();
+  const { isAnyAdmin, loading } = useUserRole();
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     toast.success(t("toast.logoutSuccess"));
     navigate("/");
   };
@@ -24,7 +25,7 @@ const Navigation = () => {
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <Link to={isAnyAdmin ? "/dashboard" : "/surveys"} className="flex items-center gap-2">
-            <img alt="GLUE Logo" className="h-10 w-auto" src="/lovable-uploads/5be2e1de-839f-494c-a1c9-86f8dd6d0404.png" />
+            <img alt="GLUE Logo" className="h-10 w-auto" src={publicAsset("/lovable-uploads/5be2e1de-839f-494c-a1c9-86f8dd6d0404.png")} />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -33,15 +34,6 @@ const Navigation = () => {
                 <Button variant={isActive("/profile") ? "default" : "ghost"} size="sm" className="gap-2">
                   <User className="h-4 w-4" />
                   {t("nav.profile")}
-                </Button>
-              </Link>
-            )}
-
-            {isSuperAdmin && (
-              <Link to="/users">
-                <Button variant={isActive("/users") ? "default" : "ghost"} size="sm" className="gap-2">
-                  <Users className="h-4 w-4" />
-                  {t("nav.users")}
                 </Button>
               </Link>
             )}
