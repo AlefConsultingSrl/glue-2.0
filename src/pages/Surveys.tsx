@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
 import { useUserRole } from "@/hooks/useUserRole";
 import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
+import { publishGlueInterview } from "@/lib/publish-knowledge";
 
 const Surveys = () => {
   const navigate = useNavigate();
@@ -175,6 +176,7 @@ const Surveys = () => {
         survey_id: selectedSurvey.id, user_id: user.id, responses: responses, respondent_label: respondentLabel
       } as any);
       if (error) throw error;
+      if (!(await publishGlueInterview(selectedSurvey.id))) toast.error(t("toast.knowledgeError"));
       toast.success(t("toast.responsesSent"));
       setDialogOpen(false);
       await loadUserResponses();

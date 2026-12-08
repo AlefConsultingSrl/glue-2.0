@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import jsPDF from "jspdf";
 import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
+import { publishGlueAnalysis } from "@/lib/publish-knowledge";
 
 const SurveyAnalysis = () => {
   const navigate = useNavigate();
@@ -58,7 +59,9 @@ const SurveyAnalysis = () => {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       setAnalysis(data.analysis);
+      const published = surveyId ? await publishGlueAnalysis(surveyId, data.analysis) : false;
       toast.success(t("toast.analysisDone"));
+      if (!published) toast.error(t("toast.knowledgeError"));
       await savePDFToArchive(data.analysis);
     } catch (error: any) {
       toast.error(error.message || t("toast.analysisError"));

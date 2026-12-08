@@ -12,6 +12,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
 import { publicAsset } from "@/lib/publicAsset";
 import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
+import { publishGlueInterview } from "@/lib/publish-knowledge";
 
 const SurveyStandalone = () => {
   const navigate = useNavigate();
@@ -145,6 +146,7 @@ const SurveyStandalone = () => {
       } as any);
 
       if (error) throw error;
+      if (!(await publishGlueInterview(survey.id))) toast.error(t("toast.knowledgeError"));
       toast.success(t("toast.responsesSent"));
       if (isAdminRole(await readPlatformRole(user.id))) navigate("/surveys", { replace: true });
       else await kickUser(user.id);

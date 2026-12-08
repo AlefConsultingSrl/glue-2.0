@@ -225,6 +225,7 @@
     "responseError": "Errore nell'invio delle risposte",
     "loadError": "Errore nel caricamento dei dati",
     "analysisDone": "Analisi completata con successo!",
+    "knowledgeError": "Impossibile salvare in Knowledge",
     "analysisError": "Errore durante l'analisi",
     "noAnalysisToTranslate": "Nessuna analisi da tradurre",
     "translationDone": "Traduzione completata con successo!",

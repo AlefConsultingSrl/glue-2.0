@@ -225,6 +225,7 @@
     "responseError": "Error sending responses",
     "loadError": "Error loading data",
     "analysisDone": "Analysis completed successfully!",
+    "knowledgeError": "Could not save to Knowledge",
     "analysisError": "Error during analysis",
     "noAnalysisToTranslate": "No analysis to translate",
     "translationDone": "Translation completed successfully!",

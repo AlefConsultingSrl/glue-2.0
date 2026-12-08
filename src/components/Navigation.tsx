@@ -1,22 +1,17 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "./ui/button";
 import { LogOut, User, FileText, ClipboardList } from "lucide-react";
-import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useUserRole } from "@/hooks/useUserRole";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { publicAsset } from "@/lib/publicAsset";
 
 const Navigation = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
   const { isAnyAdmin, loading } = useUserRole();
-  const handleLogout = async () => {
-    await supabase.auth.signOut({ scope: "local" });
-    toast.success(t("toast.logoutSuccess"));
-    navigate("/");
+  const handleLogout = () => {
+    window.close();
   };
   if (loading) return null;
   const isActive = (path: string) => location.pathname === path;

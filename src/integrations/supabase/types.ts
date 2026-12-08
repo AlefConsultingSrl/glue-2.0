@@ -244,7 +244,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_glue_analysis: {
+        Args: { analysis_text: string; target_survey: string }
+        Returns: string
+      }
+      save_glue_interview: {
+        Args: { target_survey: string }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "user" | "sub_admin" | "super_admin"
