@@ -10,7 +10,7 @@ import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { surveyResponsesSchema, validateResponseCount } from "@/lib/surveyValidation";
-import { publicAsset } from "@/lib/publicAsset";
+import GlueMark from "@/components/GlueMark";
 import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 import { publishGlueInterview } from "@/lib/publish-knowledge";
 
@@ -168,26 +168,26 @@ const SurveyStandalone = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/20 to-background">
-        <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background px-4 py-6">
+    <main className="min-h-screen px-4 py-6">
       <div className="absolute right-4 top-4">
         <LanguageSwitcher />
       </div>
       <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 pt-10">
-        <div className="text-center">
-          <img alt="GLUE Logo" className="mx-auto mb-4 h-20 w-auto" src={publicAsset("/lovable-uploads/bb023357-2daa-4629-a4d9-defb3800882d.png")} />
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+        <div className="flex flex-col items-center text-center">
+          <GlueMark compact />
+          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">
             {survey?.title}
           </h1>
         </div>
 
-        <Card className="border-2 shadow-[var(--shadow-medium)]">
+        <Card className="border-border shadow-none">
           <CardHeader>
             <CardTitle>{t("surveys.title")}</CardTitle>
             <CardDescription>{t("surveys.dialogDesc")}</CardDescription>
@@ -205,7 +205,7 @@ const SurveyStandalone = () => {
                     setResponses(next);
                   }}
                   placeholder={t("surveys.responsePlaceholder")}
-                  className="border-2"
+                 
                   rows={4}
                 />
               </div>

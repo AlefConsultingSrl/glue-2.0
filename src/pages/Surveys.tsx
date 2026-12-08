@@ -194,23 +194,23 @@ const Surveys = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
             {t("surveys.title")}
           </h1>
 
           {showCodeInput && (
-            <Card className="border-2 shadow-[var(--shadow-medium)]">
+            <Card className="border-border shadow-none">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <KeyRound className="h-5 w-5" />
@@ -227,7 +227,7 @@ const Surveys = () => {
                     value={codeInput}
                     onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
                     onKeyDown={(e) => { if (e.key === "Enter") unlockByCode(); }}
-                    className="border-2 font-mono uppercase"
+                    className="font-mono uppercase"
                     maxLength={12}
                   />
                   <Button variant="hero" onClick={unlockByCode} disabled={unlocking}>
@@ -238,14 +238,14 @@ const Surveys = () => {
             </Card>
           )}
 
-          <Card className="border-2 shadow-[var(--shadow-medium)]">
+          <Card className="border-border shadow-none">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle>{t("surveys.active")}</CardTitle>
                   <CardDescription>{t("surveys.activeDesc")}</CardDescription>
                 </div>
-                <Input placeholder={t("surveys.searchPlaceholder")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="max-w-xs border-2" />
+                <Input placeholder={t("surveys.searchPlaceholder")} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="max-w-xs" />
               </div>
             </CardHeader>
             <CardContent>
@@ -258,11 +258,11 @@ const Surveys = () => {
                   </p>
                 ) : (
                   filteredSurveys.map((survey) => (
-                    <Card key={survey.id} className="border-2 hover:border-primary transition-all">
+                    <Card key={survey.id} className="border-border shadow-none transition-colors hover:border-white/40">
                       <CardContent className="pt-6">
                         <div className="flex items-center justify-between">
                           <div className="space-y-1">
-                            <h3 className="text-lg font-semibold">{survey.title}</h3>
+                            <h3 className="text-base font-medium tracking-tight">{survey.title}</h3>
                             <p className="text-sm text-muted-foreground">
                               {t("surveys.createdOn", { date: new Date(survey.created_at).toLocaleDateString(dateLocale) })}
                             </p>
@@ -307,7 +307,7 @@ const Surveys = () => {
                     setResponses(newResponses);
                   }}
                   placeholder={t("surveys.responsePlaceholder")}
-                  className="border-2"
+                 
                   rows={4}
                 />
               </div>

@@ -179,23 +179,23 @@ const SurveyAnalysis = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground">
                 {t("analysis.title")}
               </h1>
-              <p className="text-muted-foreground mt-2">{survey?.title}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{survey?.title}</p>
             </div>
 
             <div className="flex gap-2">
@@ -214,7 +214,7 @@ const SurveyAnalysis = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="border-2 shadow-[var(--shadow-medium)]">
+            <Card className="border-border shadow-none">
               <CardHeader>
                 <CardTitle>{t("analysis.reportTitle")}</CardTitle>
                 <CardDescription>
@@ -228,7 +228,7 @@ const SurveyAnalysis = () => {
                     <p className="text-muted-foreground">{t("analysis.analyzingHint")}</p>
                   </div>
                 ) : analysis ? (
-                  <div className="prose prose-sm max-w-none">
+                  <div className="prose prose-sm prose-invert max-w-none">
                     <div className="whitespace-pre-wrap text-foreground leading-relaxed">{analysis}</div>
                   </div>
                 ) : (
@@ -237,7 +237,7 @@ const SurveyAnalysis = () => {
               </CardContent>
             </Card>
 
-            <Card className="border-2 shadow-[var(--shadow-medium)]">
+            <Card className="border-border shadow-none">
               <CardHeader>
                 <CardTitle>{t("analysis.translationTitle")}</CardTitle>
                 <CardDescription>{t("analysis.translationDesc")}</CardDescription>
@@ -264,14 +264,14 @@ const SurveyAnalysis = () => {
                     </Button>
                   </div>
 
-                  <div className="min-h-[400px] border rounded-md p-4 bg-muted/10">
+                  <div className="min-h-[400px] rounded-xl border border-border bg-card/40 p-4">
                     {translating ? (
                       <div className="flex flex-col items-center justify-center py-12 space-y-4">
                         <Loader2 className="h-12 w-12 animate-spin text-primary" />
                         <p className="text-muted-foreground">{t("analysis.translatingHint")}</p>
                       </div>
                     ) : translation ? (
-                      <div className="prose prose-sm max-w-none">
+                      <div className="prose prose-sm prose-invert max-w-none">
                         <div className="whitespace-pre-wrap text-foreground leading-relaxed">{translation}</div>
                       </div>
                     ) : (

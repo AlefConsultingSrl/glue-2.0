@@ -196,19 +196,19 @@ const SurveysAdmin = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
               {t("surveysAdmin.title")}
             </h1>
 
@@ -234,7 +234,7 @@ const SurveysAdmin = () => {
                     <div className="space-y-2">
                       <Label htmlFor="title">{t("surveysAdmin.surveyTitle")}</Label>
                       <Input id="title" value={newSurvey.title} onChange={(e) => setNewSurvey({ ...newSurvey, title: e.target.value })}
-                        placeholder={t("surveysAdmin.surveyTitlePlaceholder")} className="border-2" />
+                        placeholder={t("surveysAdmin.surveyTitlePlaceholder")} />
                     </div>
 
                     <div className="space-y-4">
@@ -248,7 +248,7 @@ const SurveysAdmin = () => {
                               setNewSurvey({ ...newSurvey, questions: newQuestions });
                             }}
                             placeholder={t("surveysAdmin.questionPlaceholder", { n: index + 1 })}
-                            className="border-2" rows={3} />
+                            rows={3} />
                           {newSurvey.questions.length > 1 && (
                             <Button type="button" variant="ghost" size="sm"
                               onClick={() => {
@@ -277,7 +277,7 @@ const SurveysAdmin = () => {
             </div>
           </div>
 
-          <Card className="border-2">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Filter className="h-5 w-5" />
@@ -318,7 +318,7 @@ const SurveysAdmin = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-2 shadow-[var(--shadow-medium)]">
+          <Card className="border-border shadow-none">
             <CardHeader>
               <CardTitle>{t("surveysAdmin.archived")}</CardTitle>
               <CardDescription>{t("surveysAdmin.archivedDesc", { count: filteredSurveys.length })}</CardDescription>
@@ -402,7 +402,7 @@ const SurveysAdmin = () => {
                       setEditSurvey({ ...editSurvey, questions: newQuestions });
                     }}
                     placeholder={t("surveysAdmin.questionPlaceholder", { n: index + 1 })}
-                    className="border-2" rows={3} />
+                    rows={3} />
                   {editSurvey.questions.length > 1 && (
                     <Button type="button" variant="ghost" size="sm"
                       onClick={() => {

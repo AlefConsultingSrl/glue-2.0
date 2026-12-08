@@ -4,7 +4,7 @@ import { LogOut, User, FileText, ClipboardList } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useUserRole } from "@/hooks/useUserRole";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { publicAsset } from "@/lib/publicAsset";
+import GlueMark from "./GlueMark";
 
 const Navigation = () => {
   const location = useLocation();
@@ -16,11 +16,11 @@ const Navigation = () => {
   if (loading) return null;
   const isActive = (path: string) => location.pathname === path;
   return (
-    <nav className="border-b-2 border-border bg-card shadow-[var(--shadow-soft)]">
+    <nav className="border-b border-border">
       <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <Link to={isAnyAdmin ? "/dashboard" : "/surveys"} className="flex items-center gap-2">
-            <img alt="GLUE Logo" className="h-10 w-auto" src={publicAsset("/lovable-uploads/5be2e1de-839f-494c-a1c9-86f8dd6d0404.png")} />
+            <GlueMark compact />
           </Link>
 
           <div className="flex items-center gap-2">

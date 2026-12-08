@@ -57,22 +57,22 @@ const Profile = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto space-y-6">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
             {t("profile.title")}
           </h1>
 
-          <Card className="border-2 shadow-[var(--shadow-medium)]">
+          <Card className="border-border shadow-none">
             <CardHeader>
               <CardTitle>{t("profile.personalInfo")}</CardTitle>
               <CardDescription>{t("profile.personalInfoDesc")}</CardDescription>
@@ -81,11 +81,11 @@ const Profile = () => {
               <form onSubmit={handleSave} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="full_name">{t("profile.fullName")}</Label>
-                  <Input id="full_name" type="text" value={profile.full_name} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} className="border-2" />
+                  <Input id="full_name" type="text" value={profile.full_name} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">{t("profile.email")}</Label>
-                  <Input id="email" type="email" value={profile.email} readOnly className="border-2" />
+                  <Input id="email" type="email" value={profile.email} readOnly />
                 </div>
                 <Button type="submit" variant="hero" disabled={saving} className="w-full">
                   {saving ? t("common.saving") : t("profile.saveChanges")}

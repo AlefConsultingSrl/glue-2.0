@@ -4,11 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import GlueMark from "@/components/GlueMark";
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -111,17 +112,13 @@ const Auth = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background px-4">
-      <div className="absolute top-4 right-4">
+    <div className="relative flex min-h-screen items-center justify-center p-6">
+      <div className="absolute right-6 top-8 z-20 sm:right-10">
         <LanguageSwitcher />
       </div>
-      <Card className="w-full max-w-md shadow-[var(--shadow-medium)] border-2">
-        <CardHeader className="space-y-1">
-          <div className="text-center mb-6">
-            <img alt="GLUE Logo" className="h-24 w-auto mx-auto mb-4" src="/lovable-uploads/bb023357-2daa-4629-a4d9-defb3800882d.png" />
-          </div>
-          <CardTitle className="text-2xl text-center">{t("auth.title")}</CardTitle>
-          <CardDescription className="text-center">{t("auth.subtitle")}</CardDescription>
+      <Card className="z-10 w-full max-w-sm border-border bg-card shadow-none">
+        <CardHeader className="space-y-4 pb-2">
+          <GlueMark subtitle={t("auth.subtitle")} />
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="code" className="w-full">
@@ -144,7 +141,7 @@ const Auth = () => {
                     value={surveyCode}
                     onChange={(e) => setSurveyCode(e.target.value.toUpperCase())}
                     required
-                    className="border-2 font-mono uppercase"
+                    className="font-mono uppercase"
                     maxLength={12}
                   />
                 </div>
@@ -158,7 +155,7 @@ const Auth = () => {
                     placeholder={t("auth.emailPlaceholder")}
                     value={optionalEmail}
                     onChange={(e) => setOptionalEmail(e.target.value)}
-                    className="border-2"
+                   
                   />
                   <p className="text-xs text-muted-foreground">
                     {t("auth.optionalEmailHint", "Se non inserita, la risposta verrà registrata come ospite.")}
@@ -175,11 +172,11 @@ const Auth = () => {
               <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="adminEmail">{t("auth.email")}</Label>
-                  <Input id="adminEmail" type="email" placeholder={t("auth.adminEmailPlaceholder")} value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} required className="border-2" />
+                  <Input id="adminEmail" type="email" placeholder={t("auth.adminEmailPlaceholder")} value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} required />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="adminPassword">{t("auth.password")}</Label>
-                  <Input id="adminPassword" type="password" placeholder="••••••••" value={adminForm.password} onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })} required minLength={6} className="border-2" />
+                  <Input id="adminPassword" type="password" placeholder="••••••••" value={adminForm.password} onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })} required minLength={6} />
                 </div>
                 <Button type="submit" className="w-full" variant="hero" disabled={loading}>
                   {loading ? t("auth.loading") : t("auth.login")}

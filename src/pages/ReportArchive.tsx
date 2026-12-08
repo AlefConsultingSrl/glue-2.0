@@ -97,26 +97,26 @@ const ReportArchive = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
               {t("reports.title")}
             </h1>
-            <p className="text-muted-foreground mt-2">{t("reports.subtitle")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("reports.subtitle")}</p>
           </div>
 
           {reports.length === 0 ? (
-            <Card className="border-2">
+            <Card>
               <CardContent className="py-12 text-center">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                 <p className="text-muted-foreground">{t("reports.empty")}</p>
@@ -125,7 +125,7 @@ const ReportArchive = () => {
           ) : (
             <div className="grid gap-4">
               {reports.map((report) => (
-                <Card key={report.id} className="border-2 shadow-[var(--shadow-medium)] hover:shadow-[var(--shadow-large)] transition-shadow">
+                <Card key={report.id} className="border-border shadow-none transition-colors hover:border-white/40">
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div>

@@ -37,31 +37,31 @@ const Dashboard = () => {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-primary animate-pulse">GLUE</h1>
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+    <div className="min-h-screen">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           <div className="space-y-2">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
               {t("dashboard.title")}
             </h1>
-            <p className="text-muted-foreground text-lg">
+            <p className="text-sm text-muted-foreground">
               {t("dashboard.welcome", { email: user?.email })}
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="cursor-pointer hover:shadow-[var(--shadow-medium)] transition-all duration-300 border-2 hover:border-primary" onClick={() => navigate("/profile")}>
+            <Card className="cursor-pointer border-border shadow-none transition-colors hover:border-white/40" onClick={() => navigate("/profile")}>
               <CardHeader>
                 <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-lg bg-primary/10"><User className="h-6 w-6 text-primary" /></div>
+                  <div className="p-3 rounded-xl bg-white/5"><User className="h-6 w-6 text-foreground" /></div>
                   <div>
                     <CardTitle>{t("dashboard.profileTitle")}</CardTitle>
                     <CardDescription>{t("dashboard.profileDesc")}</CardDescription>
@@ -72,10 +72,10 @@ const Dashboard = () => {
 
             {isAdmin && (
               <>
-                <Card className="cursor-pointer hover:shadow-[var(--shadow-medium)] transition-all duration-300 border-2 hover:border-primary" onClick={() => navigate("/surveys-admin")}>
+                <Card className="cursor-pointer border-border shadow-none transition-colors hover:border-white/40" onClick={() => navigate("/surveys-admin")}>
                   <CardHeader>
                     <div className="flex items-center gap-3">
-                      <div className="p-3 rounded-lg bg-accent/10"><FileText className="h-6 w-6 text-accent" /></div>
+                      <div className="p-3 rounded-xl bg-white/5"><FileText className="h-6 w-6 text-foreground" /></div>
                       <div>
                         <CardTitle>{t("dashboard.surveysAdminTitle")}</CardTitle>
                         <CardDescription>{t("dashboard.surveysAdminDesc")}</CardDescription>
@@ -86,10 +86,10 @@ const Dashboard = () => {
               </>
             )}
 
-            <Card className="cursor-pointer hover:shadow-[var(--shadow-medium)] transition-all duration-300 border-2 hover:border-primary" onClick={() => navigate("/surveys")}>
+            <Card className="cursor-pointer border-border shadow-none transition-colors hover:border-white/40" onClick={() => navigate("/surveys")}>
               <CardHeader>
                 <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-lg bg-primary/10"><ClipboardList className="h-6 w-6 text-primary" /></div>
+                  <div className="p-3 rounded-xl bg-white/5"><ClipboardList className="h-6 w-6 text-foreground" /></div>
                   <div>
                     <CardTitle>{t("dashboard.fillTitle")}</CardTitle>
                     <CardDescription>{t("dashboard.fillDesc")}</CardDescription>
