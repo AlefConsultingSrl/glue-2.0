@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
-import { getStandaloneSurveyPath } from "@/lib/surveyAccess";
 import { isAdminRole, readPlatformRole } from "@/lib/platformRole";
 import GlueMark from "@/components/GlueMark";
 
@@ -18,7 +17,7 @@ const Index = () => {
         return;
       }
       const role = await readPlatformRole(session.user.id);
-      const path = isAdminRole(role) ? "/dashboard" : getStandaloneSurveyPath(session.user.id);
+      const path = isAdminRole(role) ? "/dashboard" : "/surveys";
       if (path === window.location.pathname) {
         setLoading(false);
         return;

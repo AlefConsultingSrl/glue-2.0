@@ -39,11 +39,12 @@ const SurveyStandalone = () => {
       }
 
       const unlockedIds = getUnlockedIds(session.user.id);
-      const isAdmin = isAdminRole(await readPlatformRole(session.user.id));
+      const role = await readPlatformRole(session.user.id);
+      const isAdmin = isAdminRole(role);
 
       if (!isAdmin && !unlockedIds.includes(surveyId)) {
-        await supabase.auth.signOut({ scope: "local" });
-        navigate("/", { replace: true });
+        if (!role) await supabase.auth.signOut({ scope: "local" });
+        navigate(role ? "/surveys" : "/", { replace: true });
         return;
       }
 
@@ -57,8 +58,9 @@ const SurveyStandalone = () => {
 
       if (error || !data) {
         toast.error(t("auth.codeNotFound", "Codice non valido o survey non disponibile"));
-        await supabase.auth.signOut({ scope: "local" });
-        navigate("/", { replace: true });
+        const role = await readPlatformRole(session.user.id);
+        if (!role) await supabase.auth.signOut({ scope: "local" });
+        navigate(role ? "/surveys" : "/", { replace: true });
         return;
       }
 
@@ -91,10 +93,6 @@ const SurveyStandalone = () => {
     } catch {
       return "unknown";
     }
-  };
-
-  const isCurrentUserAdmin = async (uid: string): Promise<boolean> => {
-    return isAdminRole(await readPlatformRole(uid));
   };
 
   const kickUser = async (uid: string) => {
@@ -148,14 +146,14 @@ const SurveyStandalone = () => {
       if (error) throw error;
       if (!(await publishGlueInterview(survey.id))) toast.error(t("toast.knowledgeError"));
       toast.success(t("toast.responsesSent"));
-      if (isAdminRole(await readPlatformRole(user.id))) navigate("/surveys", { replace: true });
+      if (await readPlatformRole(user.id)) navigate("/surveys", { replace: true });
       else await kickUser(user.id);
     } catch (error: any) {
       const { data: { user } } = await supabase.auth.getUser();
       if (error.code === "23505") {
         toast.error(t("toast.alreadyAnswered"));
         if (user) {
-          if (await isCurrentUserAdmin(user.id)) navigate("/surveys", { replace: true });
+          if (await readPlatformRole(user.id)) navigate("/surveys", { replace: true });
           else await kickUser(user.id);
         }
       } else {
