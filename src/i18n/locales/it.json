@@ -128,7 +128,12 @@
     "editDialogTitle": "Modifica Domande - {{title}}",
     "editDialogDesc": "Modifica le domande della survey attiva",
     "confirmEdit": "Conferma modifiche",
-    "confirmDelete": "Sei sicuro di voler eliminare questa survey?"
+    "confirmDelete": "Sei sicuro di voler eliminare questa survey?",
+    "actionFreeze": "Congela la survey",
+    "actionReopen": "Riapri la survey",
+    "actionExport": "Esporta le risposte in CSV",
+    "actionAnalysis": "Apri l'analisi",
+    "actionDelete": "Elimina la survey"
   },
   "surveys": {
     "title": "Compila Survey",

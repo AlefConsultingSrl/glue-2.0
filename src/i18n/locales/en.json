@@ -128,7 +128,12 @@
     "editDialogTitle": "Edit Questions - {{title}}",
     "editDialogDesc": "Edit the questions of the active survey",
     "confirmEdit": "Confirm changes",
-    "confirmDelete": "Are you sure you want to delete this survey?"
+    "confirmDelete": "Are you sure you want to delete this survey?",
+    "actionFreeze": "Freeze the survey",
+    "actionReopen": "Reopen the survey",
+    "actionExport": "Export responses as CSV",
+    "actionAnalysis": "Open the analysis",
+    "actionDelete": "Delete the survey"
   },
   "surveys": {
     "title": "Take Survey",

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Lock, Unlock, Database, FileText, Filter } from "lucide-react";
 import { toast } from "sonner";
@@ -361,18 +362,60 @@ const SurveysAdmin = () => {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button variant="outline" size="sm" onClick={() => toggleFreeze(survey.id, survey.is_frozen)}>
-                            {survey.is_frozen ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={() => exportDatabase(survey)}>
-                            <Database className="h-4 w-4" />
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={() => navigate(`/surveys-admin/analysis/${survey.id}`)}>
-                            <FileText className="h-4 w-4" />
-                          </Button>
-                          <Button variant="destructive" size="sm" onClick={() => deleteSurvey(survey.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                aria-label={survey.is_frozen ? t("surveysAdmin.actionReopen") : t("surveysAdmin.actionFreeze")}
+                                onClick={() => toggleFreeze(survey.id, survey.is_frozen)}
+                              >
+                                {survey.is_frozen ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {survey.is_frozen ? t("surveysAdmin.actionReopen") : t("surveysAdmin.actionFreeze")}
+                            </TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                aria-label={t("surveysAdmin.actionExport")}
+                                onClick={() => exportDatabase(survey)}
+                              >
+                                <Database className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t("surveysAdmin.actionExport")}</TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                aria-label={t("surveysAdmin.actionAnalysis")}
+                                onClick={() => navigate(`/surveys-admin/analysis/${survey.id}`)}
+                              >
+                                <FileText className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t("surveysAdmin.actionAnalysis")}</TooltipContent>
+                          </Tooltip>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                aria-label={t("surveysAdmin.actionDelete")}
+                                onClick={() => deleteSurvey(survey.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t("surveysAdmin.actionDelete")}</TooltipContent>
+                          </Tooltip>
                         </div>
                       </TableCell>
                     </TableRow>
