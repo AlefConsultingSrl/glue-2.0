@@ -7,7 +7,4 @@ export const getUnlockedSurveyIds = (uid: string): string[] => {
   }
 };
 
-export const getStandaloneSurveyPath = (uid: string): string => {
-  const [firstSurveyId] = getUnlockedSurveyIds(uid);
-  return firstSurveyId ? `/survey/${firstSurveyId}` : "/surveys";
-};
+export const getStandaloneSurveyPath = (_uid: string): string => "/surveys";

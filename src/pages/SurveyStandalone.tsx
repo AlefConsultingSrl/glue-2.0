@@ -57,9 +57,11 @@ const SurveyStandalone = () => {
         .maybeSingle();
 
       if (error || !data) {
-        toast.error(t("auth.codeNotFound", "Codice non valido o survey non disponibile"));
         const role = await readPlatformRole(session.user.id);
-        if (!role) await supabase.auth.signOut({ scope: "local" });
+        if (!role) {
+          toast.error(t("auth.codeNotFound", "Codice non valido o survey non disponibile"));
+          await supabase.auth.signOut({ scope: "local" });
+        }
         navigate(role ? "/surveys" : "/", { replace: true });
         return;
       }
